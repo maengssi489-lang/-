@@ -1,0 +1,1841 @@
+<!doctype html><html lang="ko"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>RIM CITY • Sunset League</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a101d;color:#f4f5ef;font:14px system-ui,sans-serif}main{width:min(1200px,96vw,150vh);margin:auto;padding:14px 0}header,nav,footer,.row,.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header{margin-bottom:13px}strong{font:italic 1000 29px Arial;letter-spacing:-2px}strong i,em{color:#ff7149}em{font:bold 11px monospace;letter-spacing:2px}button,select{font:inherit;font-weight:700;color:inherit;background:#1b263b;border:1px solid #31415a;border-radius:7px;padding:9px 14px;cursor:pointer}button:hover,select:hover{background:#33445d}button:disabled{opacity:.46;cursor:default}.on,#go{background:#ff7149;border-color:#ff7149;color:#17131c}canvas{width:100%;display:block;image-rendering:pixelated}section{overflow:hidden;border-radius:12px;border:1px solid #364059;background:#141f33}footer{padding:13px 17px}#go{min-width:138px;font-size:16px}#tips{color:#b7c4dc;line-height:2.3;margin:10px auto;text-align:center}kbd{font:bold 13px monospace;background:#202c41;color:white;padding:4px 7px;border-radius:4px}dialog{color:white;background:#121e32;border:1px solid #475976;border-radius:15px;width:min(660px,94vw);line-height:1.7}dialog::backdrop{background:#050816bf}h2,h3{margin:9px 0}table{width:100%;text-align:center;border-collapse:collapse}td,th{padding:7px 2px;border-bottom:1px solid #2a394e}th,small{color:#a7b8d4}.bar{display:none;touch-action:none;user-select:none}#pad{width:108px;height:108px;border-radius:50%;background:#283850;display:grid;place-items:center;position:relative}#stick{width:43px;height:43px;border-radius:50%;background:#657c98}#actions{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}#actions button{padding:12px}
+@media(pointer:coarse),(max-width:800px){.bar{display:flex;justify-content:space-around;margin:8px}#tips{display:none}button,select{font-size:12px;padding:7px}footer{font-size:12px;padding:8px}#go{min-width:100px}main{width:100%;padding:5px}em{display:none}}
+main:fullscreen{background:#090f1d;width:100%;display:flex;flex-direction:column;justify-content:center;padding:0 2vw}main:fullscreen section{width:min(96vw,151vh);margin:0 auto}main:fullscreen header,main:fullscreen #tips{display:none}header nav{gap:6px}header button,header select{padding:8px 10px;font-size:13px}#tools{display:flex;align-items:center;justify-content:space-between;margin:8px 0;color:#aabece;gap:6px;flex-wrap:wrap}#tools button,#tools select{padding:6px 10px;font-size:12px}button:focus-visible{outline:2px solid #64dfcc}dialog{max-height:89vh}#info{font-size:13px}#tips{font-size:12px}main{padding-top:7px;width:min(1200px,96vw,141vh)}header{margin-bottom:6px}#tools[hidden]{display:none}#replay:disabled{display:none}#info{max-width:58%}@media(min-width:850px){body{background:radial-gradient(ellipse at 50% 25%,#202c42,#080d17 76%)}main{width:min(1240px,96vw,139vh);padding-top:12px}header{margin-bottom:12px}header button,header select,footer button{border-radius:6px;background:#172338}main:has(#tools[hidden]) header nav :is(#threeBtn,#one,#practice,#league,#level){display:none}main:has(#tools[hidden]){width:min(1260px,96vw,147vh)}header em{letter-spacing:3px}section{box-shadow:0 18px 40px #02081580}footer{padding:10px 15px;background:#121d30}#go{font-size:14px;min-width:106px}#tips{margin:9px auto}#tools{padding:2px 0 7px}#info{font-weight:650;color:#dbe9f5}dialog{padding:22px}#content summary{padding:6px;cursor:pointer;color:#66e6ca}}
+body{min-height:100vh;background:radial-gradient(ellipse at top,#20304c,#080e1c 75%)}
+body:not(.playing) main,.playing #lobby,#tools,#one,#threeBtn,#league,#practice,#level{display:none!important}
+#lobby{width:min(1180px,94%);margin:auto;padding:24px 0 52px}
+#lobby header{margin-bottom:24px}#lobby h1{font-size:36px;letter-spacing:-1px;margin:0 0 20px}
+#lobby button:hover{border-color:#58ebce;transform:translateY(-2px)}#lobby button{transition:.15s}
+#lobby .on:hover{background:#ff9964}#lobby .on{border:0}
+.hero{position:relative;isolation:isolate;background:#10192c}
+.hero canvas{position:absolute;inset:0;height:100%;object-fit:cover;z-index:-2}
+.hero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#091022 2%,#091022eb 20%,transparent 66%);z-index:-1}
+.copy{padding:7% 6%;width:48%}.copy b{display:block;font:italic 1000 min(10vw,130px)/.81 Arial;letter-spacing:-.075em;color:#fff2d7;margin:24px 0 36px;text-shadow:0 6px #16192b}
+.copy i{color:#ff7149}.copy button,.choices button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 22px;font-size:20px;margin-top:10px}
+.copy button{max-width:300px}.copy em{color:#69ffdd}
+.panel{padding:24px;margin-bottom:18px}.panel label{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;font-weight:bold}
+#prefs{max-width:540px;margin:4vh auto}#prefs input,#prefs select{width:55%;accent-color:#ff7149}#teamName{font:inherit;background:#091426;color:white;border:1px solid #465778;border-radius:6px;padding:11px}
+.grid,.deck{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:1.2fr 1fr}
+.choices button{margin:0 0 12px;min-height:81px;text-align:left}.choices small{display:block;font-size:13px;margin-top:4px}.on small{color:#342323}
+.rivals p{padding:14px 0;border-top:1px solid #324058;margin:0;line-height:1.65}.rivals b{display:inline-block;width:95px}
+.deck{margin:16px 0 28px}.card{padding:16px;background:linear-gradient(150deg,var(--tone),#131f33 53%);border-top:4px solid var(--edge)}
+.portrait{position:relative;background:radial-gradient(#ffffff15 1px,transparent 1px) 0 0/6px 6px}
+.portrait b{position:absolute;font:italic 1000 84px Arial;color:#ffffff30;left:3%;top:0}.portrait canvas{position:relative;width:100%;height:188px;object-fit:contain}
+.card h2{font:italic 900 26px Arial;letter-spacing:-1px}.card p{margin:6px 0 14px;color:#aebed7}
+.attr{display:grid;grid-template-columns:76px 1fr 30px;align-items:center;gap:8px;height:24px}.attr i{height:5px;background:#334256}.attr span{display:block;background:#61e6c1;height:100%}
+.train{display:flex;gap:6px;margin:14px 0}.train button{flex:1;padding:8px 1px;font-size:12px}.train button:disabled{opacity:1;color:#c2cde3}
+.card select,.card button{padding:7px}.card em{color:#ffcf75}details{margin:12px 0;cursor:pointer}
+@media(max-width:960px){.deck{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}}
+
+.copy button{display:grid;grid-template-columns:1fr auto;text-align:left;max-width:350px;gap:6px;padding:14px 18px}
+.copy button span{grid-area:1/2/3/3}.copy small{grid-area:2/1;font-size:14px}
+.copy em,.card em{font-size:14px;letter-spacing:1px}
+.choices small,.copy small{color:#d5e6ff;font-weight:650;line-height:1.45}
+.choices small{font-size:16px;margin-top:6px}.choices .on small,.copy .on small{color:#31160d}
+.rivals p,.guide,#prefs label,#content{font-size:16px;line-height:1.65}
+.rivals p{color:#e1ebfc}.guide{padding:12px 18px;background:#1a2d46;border-left:4px solid #54f1cd;color:#e2efff;border-radius:5px;font-weight:600}
+#content small,.card p{color:#d2e0f5;font-size:15px}
+.overall{position:absolute;top:14px;right:0;display:grid;text-align:center;padding:8px 10px 6px;background:#0a1329;color:#ffda78;border:1px solid #f9c75195;border-radius:9px;font:italic 1000 36px/1 Arial;box-shadow:0 4px 14px #0003}
+.overall span{font:800 12px monospace;letter-spacing:2px;color:#fff1cc}
+[hidden]{display:none!important}
+#screen{animation:reveal .2s ease-out}
+@keyframes reveal{from{opacity:.5;transform:translateY(5px)}}
+#club{font:bold 16px system-ui;color:#ffe3ab;padding:0 12px}
+#lobby{padding:clamp(10px,2.5vh,28px) 0 24px}
+#lobby header{margin-bottom:16px}
+.hero{border-color:#546080}
+.copy{padding:6% 5%}.copy b{font-size:min(9vw,110px);margin:21px 0 30px}
+.hero canvas{object-fit:fill}
+.hero{aspect-ratio:1.88;display:flex;align-items:center}
+.homeStrip{padding:13px 20px;background:linear-gradient(90deg,#192a43,#131b31);border:1px solid #394b67;border-radius:10px;margin-top:14px;font-size:16px}
+#continue{color:#7cf1d6}
+.note{border-left:4px solid #ffd968;background:#242e47;font-weight:700;padding:10px 18px;margin:10px 0}
+.choices em{display:block;color:#6ce4cb;margin:0 0 12px;letter-spacing:2px;font-size:13px}
+.choices #shoot{margin-bottom:22px}
+.choices button{min-height:80px;border-left:4px solid #ff8255;background:linear-gradient(110deg,#213550,#152136);font-size:21px;padding:14px 20px}
+.choices :is(#squad,#seasonBtn){border-left-color:#61ddce}
+.choices button:hover,.choices button:focus-visible{background:#344b6b;box-shadow:0 6px 22px #0003}
+.choices small{font-size:15px;line-height:1.4;color:#c8daee}
+.rivals{padding:16px}.rivals h2{margin:2px 10px 9px}
+.rivals p{padding:10px 10px;cursor:pointer;border:1px solid transparent;border-radius:7px;font-size:15px}
+.rivals p:hover{background:#24344a}.rivals p.picked{border-color:#569caa;background:#1a3948}.rivals p:focus-visible,select:focus-visible{outline:2px solid #64dfcc}
+#lobby h3{margin:20px 0 8px;color:#c4d5ed}
+.card{position:relative;background:radial-gradient(ellipse at 65% 17%,var(--tone),transparent 50%),linear-gradient(150deg,#253958,#111c30 60%)}
+.card.role2{--tone:#1951a0!important;border-top-color:#ff6262}
+.card.role0{--tone:#194b91!important}
+.role1{--tone:#95253f!important}
+.portrait b{color:#ffffff4f;font-size:78px}
+.portrait canvas{height:205px}
+.card .row>b{color:white;padding:3px 9px;border-radius:4px;background:#0a142cd6;font-size:13px}
+.card .row em{text-shadow:1px 1px 2px #191729}
+.attr.elite span{background:#ffc65c}.attr.elite b{color:#ffd46d}.attr.low span{background:#99add1}
+.attr b{text-align:right}.card .train button{font-size:14px;color:#70f2d9}
+.card .train button:disabled{color:#dae4fa}
+.manual p{line-height:1.8;color:#cbdcf3;font-size:16px}
+.card .undo{width:100%;margin-top:8px;color:#ffd786}
+.seasonView{width:min(860px,93vw);padding:28px}
+.standing{background:linear-gradient(104deg,#1d4b62,#1d2c4b);color:#eaffff;font-size:21px;font-weight:800;padding:18px;margin:14px 0;border-radius:10px}
+.fixtures{display:flex;gap:6px;margin:18px 0}
+.fixtures span{flex:1;text-align:center;background:#1e2b43;padding:9px;border-radius:6px;font:bold 14px/1.6 monospace}
+.fixtures .current{color:#162138;background:#ff8958}
+.ourTeam{background:#273c50}.ourTeam td{font-weight:bold}
+body.playing main,body.playing main:has(#tools[hidden]){width:min(1260px,96vw,calc((100vh - 156px)*1.76));padding:7px 0}
+body.playing header{margin-bottom:6px}
+body.playing #tips{margin:5px auto;line-height:2}
+body.playing main:fullscreen{width:100%;padding:5px 12px}
+body.playing main:fullscreen header{display:flex;width:min(96vw,151vh);margin:0 auto 5px}
+body.playing main:fullscreen section{width:min(96vw,calc((100vh - 119px)*1.77))}
+footer nav{gap:6px}footer button{padding:7px 10px}
+#info{max-width:48%}
+@media(max-height:800px){#lobby{width:min(1100px,94vw)}.panel{padding:16px}.copy{padding:4%}.copy b{font-size:94px}#lobby h1{font-size:30px;margin-bottom:15px}.card{padding:12px}.portrait canvas{height:173px}.card h2{margin:5px 0}.attr{height:22px}.card p{margin:3px 0 6px}.train{margin:10px 0}}
+@media(prefers-reduced-motion:reduce){#screen{animation:none}}
+.wallet,.cost{display:flex;gap:16px;align-items:center;font-weight:750;font-variant-numeric:tabular-nums}
+.wallet{background:#0a1529;border-radius:8px;border:1px solid #35435a;color:#78efd4;padding:9px 14px}
+.wallet b,.cost,.legend p{color:#ffdb81}
+.wallet span{border-left:1px solid #364560;padding-left:16px}
+.tabs{margin-bottom:12px}
+.cost{justify-content:space-between;font-size:17px}
+.cost small{font-size:14px;color:#e7edff}
+.train span{flex:1;text-align:center;background:#09152a91;border-radius:5px;padding:8px 0;font-weight:bold}
+.card progress{width:100%;height:6px;display:block;margin:9px 0 13px;accent-color:#ffd275;border:none;background:#32415a}
+progress::-webkit-progress-bar{background:#32415a}progress::-webkit-progress-value{background:#ffd275}
+.card .buy,.card .signed{width:100%;padding:11px;font-size:16px;color:#111c30;background:#ffd275}
+.card .signed{background:#61e6c1}
+.card .buy:disabled{opacity:1;background:#253550;color:#bccbe1}
+.found{outline:2px solid #61e6c1}
+.rewards{padding:14px 18px;background:#0c172a;border-radius:9px;margin:14px 0}
+.rewards p{font-size:15px;font-weight:650;color:#ffdc95;margin:10px 0 3px}
+.rewards small{font-size:14px}.shopGuide{border-color:#ffcf61}
+.ranges{margin:15px 0;gap:8px}.ranges button{padding:8px 16px}
+.card .ref{color:#dce8ff;font-weight:700;font-size:14px}
+.card .ref+p{font-size:13px}
+.bio{display:flex;gap:10px;align-items:center;margin:8px 0;font:700 15px Arial;color:#eff6ff;font-variant-numeric:tabular-nums}
+.grade{display:inline-block;color:#0d162a;background:var(--grade);font:900 13px/1.25 Arial,sans-serif;padding:4px 10px;border-radius:5px}
+.ranges{flex-wrap:wrap}.ranges button{padding:7px 11px}.ranges .grade{margin-right:4px}
+.passive{background:linear-gradient(105deg,#382e26,#201f27);border-left:3px solid #ffca52;padding:10px 12px;margin:0 0 14px;font:500 13px/1.55 system-ui;color:#fff0d7;word-break:keep-all;min-height:105px}.passive b{display:block;font-size:14px;color:#ffcd5a;margin-bottom:4px}
+</style>
+<main><header><div><strong>RIM <i>CITY</i></strong>　<em>SUNSET LEAGUE</em></div><nav><button id=home>홈</button><button id=one>1 대 1</button><button id=threeBtn>3 대 3</button><button id=practice>슈팅 연습</button><button id=league>시즌 · 선수단</button><select id=level aria-label="난이도"><option>쉬움</option><option selected>보통</option><option>어려움</option></select><button id=audio>소리 켜짐</button><button id=settings>설정</button><button id=full>전체 화면</button><button id=help>조작법</button></nav></header>
+<div id=tools><span>상대 팀　<select id=matchup aria-label="상대 팀"><option value=1>TIDAL · 속공</option><option value=2>VIOLET · 외곽</option><option value=3>SOLAR · 골밑</option><option value=4>FOREST · 압박</option><option value=5>FROST · 패스</option></select></span><small>선수단에서 출전 순서를 변경할 수 있습니다.</small></div><section><canvas width=800 height=450></canvas><footer><div id=info></div><nav><button hidden id=rematch></button><button hidden id=subs></button><button id=replay>다시 보기 R</button><button id=leave>경기 나가기</button><button id=go>경기 시작 ↵</button></nav></footer></section>
+<div class=bar><div id=pad><div id=stick></div></div><div id=actions><button data-k=shift>질주</button><button data-k=c>돌파 / 스틸</button><button data-k=x>패스 / 견제</button><button data-k=space>슛 / 블락</button><button data-k=q>선수 변경</button></div></div>
+<div id=tips><kbd>WASD</kbd> 이동　 <kbd>Shift</kbd> 질주　 <kbd>C</kbd> 돌파 · 스틸　 <kbd>X</kbd> 패스 · 견제　 <kbd>Space</kbd> 슛 · 블락　 <kbd>F</kbd> 슛 페이크　 <kbd>Q</kbd> 선수 변경　 <kbd>P</kbd> 정지</div>
+</main><div id=lobby></div><dialog id=modal><div class=row><h2 id=title></h2><button id=closeBtn>닫기 ×</button></div><div id=content></div></dialog>
+<script>'use strict'
+let lang='ko'
+const tr=(a,b)=>lang==='ko'?a:b
+const lex={ '경기 시작':'Start game','초록 구간에서 Space 한 번 더!':'Tap Space again on green!', '질주하며 슛하면 덩크':'Sprint and shoot to dunk','거리':'range','골밑':'Inside','홈':'Home','오른쪽 골대 공격':'Attack right','원정':'Away','중심':'style','속공':'Fast break','압박':'Pressure','외곽':'Outside','공격권':'Possession',
+'진행 중인 경기를 나갈까요?':'Leave this game?', '시즌 경기는 현재 시점에서 이어갈 수 있습니다. 일반 경기는 종료됩니다.':'Season games can be resumed. Exhibition games will end.',나가기:'Leave',
+'순위 · 상위 4팀 플레이오프':'Standings · Top four advance','선수별 시즌 기록':'Player stats','전체 경기 · 지난 시즌':'Fixtures and history','완료한 시즌이 없습니다.':'No completed seasons.', '동률은 득실차, 총득점, 시즌별 순번 순으로 결정합니다.':'Tiebreakers: margin, points, rotating seed.', '경기 중 자동 저장됩니다. 이어하기 후 Enter로 재개하세요. 이어하기는 저장 당시의 출전 순서를 사용합니다.':'Autosaves during games. Press Enter to resume with the saved lineup.', '저장 불가 · 현재 세션만 유지됩니다.':'Saving unavailable. Session only.',
+'시즌 경기 시작':'Start game','다음 시즌':'Next season','정규 시즌 탈락':'Eliminated','4강 탈락':'Semifinal loss',준우승:'Runner-up','리그 우승':'Champion',결승:'Final','4강':'Semifinal',정규:'Regular',이어하기:'Resume', '시즌 보기':'Season',시즌:'Season',승:' W',패:' L',득실:'Diff ',득점:'PTS',도움:'AST',선수:'Player','슛 성공/시도':'FG',팀:'Team',재경기:'Rematch',
+'경기 설정':'Settings','효과음 크기':'Volume','화면에 표시되는 민트색 막대는 체력, 노란색 막대는 기술 재사용 대기시간입니다.':'Mint shows stamina. Yellow shows cooldown.', '최근 장면 다시 보기':'Replay','슛 페이크':'Fake','수비 선수 순환':'Switch defender','수비 선수 직접 선택':'Choose defender',
+'경기 기록':'Box score','경기 종료':'Final','계속하기':'Resume','일시 정지':'Paused',정지:'Pause','경기 준비 중':'Get ready','공격권 정리 중':'Resetting possession','공 근처에서 점프하세요':'Jump near the ball','자유 연습':'Practice','선수 변경':'Switch','스크린 요청':'Call screen','최종 점수':'Final score','기록 반영 완료':'Stats saved','초록 구간에서 Space':'Space on green','수비 타이밍':'Time your block','골밑 마무리':'Finish','슈팅 연습':'Practice',
+'덩크 가능':'Dunk ready','한 번':'once','두 번':'twice','안쪽 원까지 접근':'Enter circle','체력 회복 필요':'Recover stamina','Shift로 달리기':'Hold Shift','림 정면으로 접근':'Drive at rim','수비가 길을 막음':'Lane blocked','균형 회복 중':'Recovering','뒤쪽 수비':'Behind','거리 멂':'Too far','정면으로 이동':'Face up','밀착 견제':'Tight contest','밀착 수비':'Tight defense','견제 약함':'Light contest','슛 예약':'Queued','공을 올리는 중':'Gathering','잠시 후 재사용':'Cooldown','체력 부족':'Tired','준비 중':'Ready','착지 중':'Landing','페이크 중':'Faking','패스 중':'Passing','견제 중':'Guarding',준비:'Ready',레이업:'Layup',덩크:'Dunk',미들슛:'Midrange',미들:'Mid',외곽슛:'Three','3점':'3PT',점프:'Jump',늦음:'Late',빠름:'Early',그린:'Green',체력:'Stamina',질주:'Sprint',페이크:'Fake',패스:'Pass',슛:'Shot',스크린:'Screen',컷인:'Cut',공격:'Offense',견제:'Contest',수비:'Defense',리바운드:'Rebound',스틸:'Steal',블락:'Block',종료:'Exit',점:' pts'
+}
+const pattern=new RegExp(Object.keys(lex).sort((a,b)=>b.length-a.length).map(v=>v.replaceAll('.','[.]')).join('|'),'g')
+function translateText(s){return lang==='en'&&typeof s==='string'&&/[가-힣]/.test(s)?s.replace(pattern,k=>lex[k]):s}
+function translateDialog(){
+ if(lang!=='en'||!document.documentElement)return
+ if($('title').textContent==='코트 가이드'){
+ $('title').textContent='Court guide'
+ $('content').innerHTML='<b>Attack the right basket</b><p>The mint ring marks your player. Move with WASD or arrows. Sprint with Shift, drive with C, pass with X. Aim with movement or release directions for an open teammate.</p><b>Shooting</b><p>Tap Space to jump and tap again in green. Tap once near the rim for a layup. O’Neal and Wembanyama can dunk from a standstill inside the circle. For other players, sprint straight at the hoop with Shift and press Space when the inner circle turns mint. F fakes a shot.</p><b>Defense</b><p>Hold X nearby to contest. C steals, Space jumps for a block or rebound. Q marks your next defender. Switch with Q or 1–3. On offense E cycles through screen, cut and free play. A yellow X means the passing lane is crowded.</p><p>1 on 1 is first to 7. Makes keep possession, misses switch sides. In 3 on 3, play four quarters with rebounds. A check pass starts each 1 on 1 possession. In 3 on 3, B opens stats and substitutions. Offensive rebounds off the rim reset the clock to 14. Aim for green before the meter expires. The window changes with range, shooter, stamina and pressure. Jump for a rebound as the shot descends. P or Esc pauses, R replays.</p>';return
+ }
+ $('title').textContent=translateText($('title').textContent)
+ let w=document.createTreeWalker($('content'),4),n
+ while(n=w.nextNode())if(n.data!==teams[0]&&!n.parentElement.closest('.standing'))n.data=translateText(n.data)
+}
+function gameLabel(s){
+ if(lang==='en')return s
+ const map={PAUSED:'일시 정지',VICTORY:'승리',DEFEAT:'패배',CHECK:'체크 패스',READY:'준비',INBOUND:'인바운드',MISS:'실패',STEAL:'스틸',SCREEN:'스크린',CUT:'컷인',BUZZER:'종료','TIME OUT':'공격 시간 초과',OUT:'아웃',REBOUND:'리바운드','REBOUND +14':'공격 리바운드 · 14초','BLOCK!':'블락!',OVERTIME:'연장전'}
+ return map[s]||String(s).replace('QUARTER ','쿼터 ').replace('SWISH','클린 슛').replace('RIM IN','림 인').replace('BANK','뱅크 슛').replace('SLAM','덩크')
+}
+
+'use strict'
+const $=s=>document.getElementById(s),canvas=document.querySelector('canvas'),layer=document.createElement('canvas'),W=800,H=450,PI=Math.PI,{sin,cos,hypot,abs,max,min,round,random:randomAudio,sqrt}=Math
+layer.width=1040;layer.height=450
+let g=layer.getContext('2d'),seed=45
+const rand=()=> (seed=seed*16807%2147483647)/2147483647,cl=(x,l,h)=>max(l,min(h,x)),D=(a,b)=>hypot(a.x-b.x,a.y-b.y),mix=(a,b,t)=>a+(b-a)*t,
+ink='#10172f',paper='#fff2d7',orange='#ff653e',mint='#54f1cd',gold='#ffcd5a',
+R=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(round(x),round(y),round(w),round(h))},
+L=(x,y,a,b,f,w=1)=>{g.lineWidth=w;g.strokeStyle=f;g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke()},
+E=(x,y,a,b,f,w=0)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,PI*2);if(w){g.lineWidth=w;g.strokeStyle=f;g.stroke()}else{g.fillStyle=f;g.fill()}},
+T=(s,x,y,n=12,f=paper,align='center',font='monospace')=>{if(typeof s!=='string'||!s.includes('   /   '))s=translateText(s);g.font='900 '+n+'px '+font;g.fillStyle=f;g.textAlign=align;g.fillText(s,round(x),round(y))},
+grad=(y,h,a)=>{let q=g.createLinearGradient(0,y,0,h);a.forEach((v,i)=>q.addColorStop(i/(a.length-1),v));return q}
+R(0,0,1040,450,grad(0,130,['#56417f','#e7688e','#ffad6d','#ffe395']))
+E(659,78,47,47,'#ffe59b')
+for(let i=0;i<67;i++){let x=rand()*1040,y=rand()*85;R(x,y,rand()*89,2,'#ffbf9755');R(x+18,y-3,rand()*39,3,'#ffaf9655')}
+for(let j=0;j<3;j++)for(let x=-5;x<1040;){let w=16+~~(rand()*44),y=12+j*29+rand()*55+max(0,73-abs(x-645)*.6),f=['#a45075','#583962','#262544'][j];R(x,y,w,170,f);R(x+3,y-4,w*.62,5,f);R(x,y,3,145,'#ff987477')
+if(rand()<.45){R(x+8,y-21,2,20,f);R(x+8,y-22,2,2,gold)}
+for(let a=x+5;a<x+w-4;a+=6)for(let b=y+4;b<139;b+=7)R(a,b,3,4,rand()<.32?'#ffc97e':'#23193250');x+=w+3}
+R(0,125,1040,325,'#1f2440')
+for(let x=-80;x<1040;x+=12){L(x,79,x+62,141,'#1c133977');L(x+62,79,x,141,'#1c133977')}
+for(let x=0;x<1040;x+=80)R(x,75,3,80,ink)
+for(let y of [78,108,133])R(0,y,1040,3,ink)
+for(let x of [160,480,880]){R(x,40,5,98,ink);R(x-20,30,45,16,ink);for(let i=0;i<6;i++)R(x-18+i*7,32,6,11,'#fffbd1');let h=g.createRadialGradient(x,36,3,x,36,64);h.addColorStop(0,'#fff8ad99');h.addColorStop(1,'#ffd47400');R(x-65,-29,130,130,h)}
+canvas.width=1600;canvas.height=900;g=canvas.getContext('2d');g.scale(2,2);g.imageSmoothingEnabled=false
+const teams=['COMETS','TIDAL','VIOLET','SOLAR','FOREST','FROST'],colors=[orange,'#42dcff','#c897ff','#ffda51','#5de8ab','#c7d7ff'],names=['Stephen Curry','Michael Jordan','LeBron James','SOL','MAX','Jett Park','Rio Lane','Noah West'],nums=[30,23,23,31,55,7,12,34],pos=['PG','SG','SF','PF','C','PG','SG','SF'],base=[[82,86,70],[90,76,65],[78,80,80],[72,73,87],[62,64,94]],homeBase=[[96,91,78],[94,97,98],[89,90,94],[64,65,74],[56,57,78],[72,79,63],[75,74,65],[68,71,73]],
+// 3PT, midrange, finishing, passing, rebounding. All are game ratings.
+specialties=[[99,91,80,91,59],[78,99,97,84,80],[82,86,99,98,95],[52,62,76,62,78],[38,51,79,56,83],[75,69,59,80,45],[71,79,68,65,52],[57,66,78,70,71]],
+roles=['장거리 슈터','미들슛 · 스틸','골밑 · 패스','인사이드','리바운드','볼 핸들러','풀업 슈터','돌파 · 수비'],
+bodyType=id=>id>=8?profile(id)[2]:id>=5?id-5:id, rookie=id=>id<3?id+5:id, prices=[120,200,160],
+fresh=()=>({edition:3,tokens:0,season:1,w:Array(6).fill(0),l:Array(6).fill(0),games:[],skill:homeBase.map(r=>r.slice()),xp:0,order:[5,6,7,3,4],pts:Array(names.length).fill(0),stage:0,rivals:[],end:''})
+// Shirt number, name, position, price, OVR, role, ratings.
+const recruits=[
+ [9,'Alex Caruso',1,10,77,'압박 수비','Perimeter D',[74,69,70,78,62,84,94]],
+ [13,'Ricky Rubio',0,15,78,'패스 설계','Playmaker',[64,71,65,95,58,80,82]],
+ [26,'Kyle Korver',1,20,79,'오픈 3점','Spot-up 3',[96,83,59,72,54,70,66]],
+ [1,'Andre Drummond',4,25,80,'골밑 리바운드','Boards',[30,48,85,55,97,60,84]],
+ [8,'Zach LaVine',1,50,85,'폭발적인 덩크','Fast dunk',[85,83,92,74,60,94,68]],
+ [10,'DeMar DeRozan',2,55,86,'미들 페이드','Fadeaway',[68,97,89,81,65,86,75]],
+ [5,'Jrue Holiday',0,60,87,'공수 조율','Two-way guard',[82,83,82,89,65,87,96]],
+ [11,'Klay Thompson',1,65,88,'캐치 앤 슛','Catch & shoot',[96,87,76,74,66,81,91]],
+ [32,'Blake Griffin',3,70,89,'파워 덩크','Power dunk',[70,82,97,78,89,85,79]],
+ [11,'Kyrie Irving',0,75,90,'돌파 레이업','Drive & finish',[91,94,96,87,52,93,70]],
+ [91,'Dennis Rodman',3,80,91,'수비 리바운드','Defense & boards',[30,50,81,75,99,85,99]],
+ [1,'Derrick Rose',0,85,92,'질주 돌파','Explosive drive',[78,90,96,89,69,99,79]],
+ [34,"Shaquille O'Neal",4,200,99,'파워 피니셔','Power finisher',[25,58,99,78,98,72,95]],
+ [1,'Victor Wembanyama',4,120,97,'림 보호 · 외곽슛','Rim & range',[84,86,94,78,95,81,99]],
+ [77,'Luka Dončić',0,160,98,'스텝백 · 패스','Step-back & pass',[94,95,93,99,87,84,77]],
+ [2,'shai',0,95,94,'돌파 · 미들슛','Drive & pull-up',[81,98,95,88,65,93,89]],
+ [0,'Jayson Tatum',2,90,93,'풀업 3점 · 리바운드','Pull-up 3 & boards',[91,89,91,84,88,86,90]],
+ [31,'Hyunjung Lee',1,50,85,'캐치 앤 슛','Catch & shoot',[94,84,74,77,72,81,76]]
+]
+const profile=id=>recruits[id-8],fixedPlayer=id=>id<3||!!profile(id)
+for(const [index,row] of recruits.entries()){
+ const [number,name,p,cost,ovr,role,en,skills]=row
+ names.push(name);nums.push(number);pos.push(pos[p]);roles.push(role)
+ specialties.push(skills.slice(0,5));homeBase.push([Math.round(skills.slice(0,3).reduce((a,b)=>a+b)/3),skills[5],skills[6]])
+ prices[8+index]=cost
+}
+const marketIds=names.map((_,i)=>i).filter(fixedPlayer).sort((a,b)=>prices[a]-prices[b])
+
+function migrate(data){
+ let d=Object.assign(fresh(),data)
+ if(data.edition!==3){
+  const oldBase=data.edition===2?[...homeBase.slice(0,3),base[3],base[4]]:base
+  d.xp=Number.isSafeInteger(d.xp)?d.xp:0
+  for(let i=0;i<5;i++)for(let k=0;k<3;k++)d.xp+=max(0,(data.skill?.[i]?.[k]??oldBase[i][k])-oldBase[i][k])
+  d.skill=homeBase.map(row=>row.slice());d.tokens=0;d.edition=3
+  d.order=(data.order||[0,1,2,3,4]).map(rookie)
+  for(const key of ['pts','ast','reb','blk','stl'])d[key]=Array.from({length:names.length},(_,i)=>data[key]?.[i]??0)
+ }
+ if([8,20,23,25].includes(d.skill?.length))d.skill=d.skill.concat(homeBase.slice(d.skill.length).map(row=>row.slice()))
+ for(const k of ['pts','ast','reb','blk','stl'])if([8,20,23,25].includes(d[k]?.length))d[k]=d[k].concat(Array(names.length-d[k].length).fill(0))
+ if(!Number.isSafeInteger(d.tokens)||d.tokens<0||!Number.isSafeInteger(d.xp)||d.xp<0)throw Error('invalid balance')
+ if(!Array.isArray(d.order)||d.order.length>names.length||![3,4,5,6,7].every(i=>d.order.includes(i))||new Set(d.order).size!==d.order.length||d.order.some(i=>!Number.isInteger(i)||i<0||i>=names.length)||!Array.isArray(d.games)||d.games.length>7||d.games.some(x=>typeof x!=='string'||/[<>]/.test(x))||d.skill.length!==names.length||d.skill.some(row=>row.length!==3||row.some(x=>!Number.isFinite(x))))throw Error('invalid roster')
+ for(let [key,n] of [['w',6],['l',6],['pts',names.length],['margin',6],['scored',6],['ast',names.length],['reb',names.length],['blk',names.length],['stl',names.length]]){
+  if(!d[key])d[key]=Array(n).fill(0)
+  if(d[key].length!==n||!d[key].every(Number.isFinite))throw Error('invalid record')
+ }
+ if(d.schedule&&(!Array.isArray(d.schedule)||!d.schedule.every(Number.isInteger)||d.schedule.slice().sort().join()!=='1,2,3,4,5'))delete d.schedule
+ for(let i of marketIds)d.skill[i]=homeBase[i].slice()
+ const teamId=n=>Number.isInteger(n)&&n>=0&&n<teams.length
+ const safeLabel=v=>typeof v==='string'&&!/[<>]/.test(v)
+ if(!Number.isSafeInteger(d.season)||d.season<1||![0,1,2].includes(d.stage)||!safeLabel(d.end))throw Error('invalid season')
+ if(d.stage&&(!Array.isArray(d.rivals)||!d.rivals[d.stage-1]||!d.rivals.every(n=>teamId(n)&&n!==0)))throw Error('invalid playoffs')
+ if(!d.end&&!d.stage&&d.games.length>=5)throw Error('missing postseason')
+ d.history=Array.isArray(d.history)?d.history.filter(r=>Array.isArray(r)&&Number.isInteger(r[0])&&safeLabel(r[1])&&Number.isFinite(r[2])&&Number.isFinite(r[3])):[]
+ d.fixtures=Array.isArray(d.fixtures)?d.fixtures.map(r=>Array.isArray(r)&&r.length===4&&r.every(Number.isFinite)&&teamId(r[0])&&teamId(r[1])?r:[]):[]
+ return d
+}
+let db=migrate(fresh()),saved=true
+let restoredLeague=false
+function readLeague(){
+ let invalid=false
+ for(const key of ['rimcityLeague3','rimLeagueBackup']){
+  try{
+   const raw=localStorage[key];if(!raw)continue
+   const record=JSON.parse(raw)
+   if(!Array.isArray(record?.order)||!Array.isArray(record?.skill))throw Error('incomplete save')
+   const result=migrate(record)
+   restoredLeague=key==='rimLeagueBackup'
+   return result
+  }catch{invalid=true}
+ }
+ if(invalid)saved=false
+ return migrate(fresh())
+}
+db=readLeague()
+function save(){
+ try{
+  const data=JSON.stringify(db)
+  localStorage.rimcityLeague3=data
+  try{localStorage.rimLeagueBackup=data}catch{}
+  saved=true;return true
+ }catch{saved=false;return false}
+}
+let practice=false,helper=null,helpAt=0,netAt=-10,netSide=0,cheer=0,feedback='',feedbackUntil=0,volume=.68,inbound=false,selectedOpp=1,camZoom=.86,trail=[],breakTime=0,coach='균형',replay=[],replaying=false,playhead=0
+let mode=1,season=false,opp=1,players=[],owner,ctrl,ball,state='menu',paused=false,K={},joy=[0,0],now=0,t=0,elapsed=0,score=[0,0],side=0,clock=12,quarter=1,remaining=60,cam=900,notice='',ttl=0,shot,pass,after,ac,mute=false,stats,check,drive=1
+const hoop=s=>({x:mode===1||!s?1130:70,y:260}),dir=s=>mode===1||!s?1:-1,dist=u=>D(u,hoop(u.s)),dif=()=>$('level').selectedIndex,three=u=>dist(u)>295||abs(u.y-260)>232,enemy=u=>players.filter(v=>v.s!==u.s),near=(a,b)=>a.reduce((u,v)=>D(u,b)<D(v,b)?u:v),live=()=>!['menu','end'].includes(state)
+// NBA and G League profile measurements (cm, kg, NBA ID). Fictional players are tuned by position.
+const builds=[
+ [188,93,201939],[198,98,893],[206,113,2544],
+ [204,105],[209,114],[184,79],[193,87],[199,96],
+ [196,84,1627936],[188,86,201937],[201,96,2594],[208,127,203083],
+ [196,91,203897],[198,100,201942],[193,100,201950],[196,91,202691],
+ [206,113,201933],[188,88,202681],[201,95,23],[191,91,201565],
+ [216,147,406],[224,107,1641705],[203,104,1629029],
+ [198,88,1628983],[203,104,1628369],[201,95,1631253]
+]
+const awayBuilds={
+ KAI:[186,80],FIN:[193,87],ZED:[198,94],ASH:[196,90],NEO:[201,95],LUX:[189,83],
+ RAJ:[202,101],SUN:[206,110],LEO:[211,118],TAE:[191,90],REX:[205,109],IAN:[199,97],
+ JIN:[194,86],RAY:[187,82],FOX:[208,111]
+}
+const physique=u=>u.s?(awayBuilds[u.name]||builds[rookie(u.id)]):builds[u.id],
+ heightCM=u=>physique(u)[0],massKG=u=>physique(u)[1],
+ measurements=u=>heightCM(u)+' cm · '+massKG(u)+' kg',
+ frameWidth=u=>1.04+(massKG(u)-96)*.003-(heightCM(u)-197)*.0015,
+ reachEdge=(v,u)=>cl((heightCM(v)-heightCM(u))*.35,-8,8),
+ boardReach=u=>(heightCM(u)-197)*.44+(u.s?0:(specialties[u.id][4]-75)*.38),
+ boardCost=u=>D(u,ball)-jump(u)*.26-boardReach(u)*.38
+const grades=[
+ ['일반','Common','#c5d4e9',10,25],['희귀','Rare','#61ceff',50,60],
+ ['에픽','Epic','#d6a3ff',65,95],['레전드','Legend','#ffcf57',120,200]
+]
+const gradeOf=i=>grades.findIndex(r=>prices[i]>=r[3]&&prices[i]<=r[4])
+function gradeLabel(k){
+ const [ko,en,color]=grades[k]
+ return '<span class=grade style="--grade:'+color+'">'+tr(ko,en)+'</span>'
+}
+function audio(){if(!mute&&window.AudioContext){ac??=new AudioContext();ac.resume()}}
+function route(node){
+ if(ac.createStereoPanner&&owner){
+  let pan=ac.createStereoPanner(),p=ball||owner
+  pan.pan.value=cl((X(p.x,p.y)-400)/600,-.8,.8);node.connect(pan);pan.connect(ac.destination)
+ }else node.connect(ac.destination)
+}
+function fx(f,d=.09,v=.055,type='sine'){if(!ac||mute||!volume)return;let o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*.47,ac.currentTime+d);a.gain.value=v*volume;a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(a);route(a);o.start();o.stop(ac.currentTime+d)}
+function noise(d,v){if(!ac||mute)return;let b=ac.createBuffer(1,round(ac.sampleRate*d),ac.sampleRate),a=b.getChannelData(0),z=0;for(let i=0;i<a.length;i++){z=.84*z+.16*(randomAudio()*2-1);a[i]=z*v*volume*(1-i/a.length)}let o=ac.createBufferSource();o.buffer=b;let filter=ac.createBiquadFilter();filter.type=d>.32?"bandpass":"lowpass";filter.frequency.value=d>.32?890:3200+900*randomAudio();o.connect(filter);route(filter);o.start()}
+function say(s,n=1){notice=s;ttl=n}
+function phase(s){state=s;t=0;if(s==='pass')noise(.085,.15);if(s==='loose')fx(152,.05,.025)}
+let queueShot=0,signal='',signalEnd=0,controlAt=-1,carryKeys=null,impact=-10,impactKind='',oldSpots=null
+const checkTime=()=>oldSpots?max(mode===1?1.03:.82,...oldSpots.map(v=>hypot(v.toX-v.x,v.toY-v.y)/430)):mode===1?1.03:.62
+function prompt(text,d=.48){signal=text;signalEnd=now+d}
+function shotChoice(u){
+ if(dist(u)>=107)return three(u)?'THREE':'MID'
+ return !dunkReason(u)?'DUNK':'LAYUP'
+}
+function shotHint(u){
+ const type=shotChoice(u)
+ if(type==='DUNK')return '덩크 가능 · Space 한 번'
+ if(type==='LAYUP')return '레이업 · '+(dunkReason(u))
+ return (type==='THREE'?'3점':'미들')+' · Space 두 번'
+}
+function setControl(v){
+ if(ctrl===v)return
+ ctrl=v;controlAt=now
+}
+function commands(){return input()}
+// Feet live in court coordinates. Lock the planted shoe, swing the other into the next step.
+function footwork(u,dt){
+ let pose=u.feet,build=frameWidth(u)
+ if(!pose||hypot(pose.x-u.x,pose.y-u.y)>35){
+  u.feet={x:u.x,y:u.y,stance:1,progress:0,shoes:[-1,1].map(i=>({x:u.x+i*7,y:u.y,lift:0}))};return
+ }
+ let dx=u.x-pose.x,dy=u.y-pose.y,speed=hypot(dx,dy)/dt
+ pose.x=u.x;pose.y=u.y
+ let span=(u.guard?11:6)*build
+ if(speed<9||u.j>.05){
+  pose.progress=0
+  pose.shoes.forEach((p,i)=>{p.x=smooth(p.x,u.x+(i?span:-span),19,dt);p.y=smooth(p.y,u.y,19,dt);p.lift=smooth(p.lift,0,25,dt)})
+  return
+ }
+ let stride=cl(speed*.119,18,u.guard?24:42),index=pose.stance
+ let shoe=pose.shoes[index],dist=hypot(dx,dy)
+ if(!pose.progress){shoe.sx=shoe.x;shoe.sy=shoe.y}
+ pose.progress=min(1,pose.progress+dist/stride)
+ let r=pose.progress,k=r*r*(3-2*r)
+ shoe.x=mix(shoe.sx,u.x+(index?span:-span)+dx/dist*stride*.44,k)
+ shoe.y=mix(shoe.sy,u.y+dy/dist*stride*.44,k)
+ shoe.lift=sin(PI*r)*(u.guard?4:cl(speed*.038,5,14))
+ if(r>=1){pose.progress=0;pose.stance=1-index}
+}
+function restartBall(){
+ let r=cl(t/checkTime(),0,1),giver=mode===1?check:players[side*mode+1]
+ let k=mode===1?cl(min(r,1-r)*2.4,0,1):1-cl((r-.52)/.48,0,1)
+ let a=owner.x+owner.f*22,b=giver.x+Math.sign(owner.x-giver.x)*20
+ return {x:mix(a,b,k),y:mix(owner.y,giver.y,k),z:44+sin(k*PI)*19}
+}
+function transition(dt){
+ let r=min(1,t/checkTime()),ease=r*r*(3-2*r)
+ if(oldSpots)players.forEach((u,i)=>{
+  let v=oldSpots[i];u.x=mix(v.x,v.toX,ease);u.y=mix(v.y,v.toY,ease)
+  u.m=r<.98;u.vx=cl((v.toX-v.x)*6*r*(1-r)/checkTime(),-260,260);u.vy=cl((v.toY-v.y)*6*r*(1-r)/checkTime(),-260,260);u.step+=dt*12
+  footwork(u,dt)
+ })
+ if(r>=1){oldSpots=null;inbound=false;phase('play');for(let u of players){u.vx=u.vy=0;u.m=u.run=false}}
+}
+function ballInHand(u){
+ if(u.fake)return {x:u.x+u.f*16,y:u.y,z:44+39*sin(PI*u.fake/.35)}
+ if(state==='up')return gather(u)
+ return dribble(u)
+}
+function blockRead(u){
+ if(practice||!u.s)return ''
+ let reason=blockZone(ctrl,u)
+ if(reason)return reason
+ if(ctrl.j>.44+blockWindow(ctrl))return '점프 늦음'
+ if(now-(ctrl.jumpedAt??-5)<.92&&ctrl.j<.44-blockWindow(ctrl))return '점프 빠름'
+ return ctrl.guard?'밀착 견제':'견제 약함'
+}
+function courtGuide(){
+ if(!live()||state==='dead'||state==='check')return
+ let u=owner,h=hoop(side),x=X(h.x,h.y),y=Y(h.y)
+ if(dist(u)<230){
+  let ready=state==='play'&&shotChoice(u)==='DUNK'
+  g.save();g.transform(scale(),0,.095,.513,x,y)
+  E(0,0,dunkRadius(u),dunkRadius(u),ready?'#48ffbd44':'#ffffff12')
+  g.setLineDash(ready?[]:[8,7]);E(0,0,dunkRadius(u),dunkRadius(u),ready?mint:'#ffe8a8',3)
+  g.restore();E(x,y,4,2,paper)
+ }
+}
+function fieldHUD(){
+ if(!live()||paused||breakTime)return
+ let u=ctrl,x=X(u.x,u.y),y=Y(u.y)
+ if(now-controlAt<.32)E(x,y,26+28*(now-controlAt),9+8*(now-controlAt),mint,1.2)
+ if(state==='play'||state==='up'||state==='pass'||state==='loose'){
+  let pressure=contest(owner).pressure,kind=shotChoice(u),message='',color=mint
+  if(now<signalEnd){message=signal;color=gold}
+  else if(state==='pass'&&!side)message='→ '+pass.to.name
+  else if(state==='loose')message=shot.block?tr('공 확보','Loose ball'):'리바운드'
+  else if(side){
+    let gap=D(u,owner)
+    if(state==='up'&&blockReady(u,owner)){message='블락 ↑';color=gold}
+    else if(gap<100)message=u.guard?(pressure>.5?'밀착 수비':'견제 중'):'X 견제'
+  }else if(state==='play'&&u.fake)message=tr('페이크 중','Faking')
+  else if(state==='play'&&kind==='DUNK')message='덩크!'
+  else if(state==='play'&&kind==='LAYUP'){message=dist(u)>=dunkRadius(u)?'레이업':dunkReason(u);color=gold}
+
+  message=translateText(message);if(message&&x>0&&x<800){let w=max(48,message.length*(lang==='en'?7:11)+12),q=cl(x,w/2+3,797-w/2),b=y>378?y-102-jump(u):y+31
+    R(q-w/2,b-11,w,17,ink);T(message,q,b+2,11,color,'center','system-ui')}
+  if(!practice&&['play','up'].includes(state)&&contest(owner).pressure>.025){
+   let ox=X(owner.x,owner.y),oy=Y(owner.y)
+   L(ox-16,oy+6,ox-16+32*pressure,oy+6,pressure>.55?orange:gold,2.6);if(state==='up'||side&&ctrl.guard){R(ox-18,oy-24,36,16,ink);T(round(pressure*100)+'%',ox,oy-12,12,pressure>.55?orange:gold)}
+  }
+ }
+ let age=now-impact
+ if(age>=0&&age<.62){
+  let h=hoop(netSide),x=X(h.x,h.y),y=Y(h.y)-109
+  g.save();g.globalAlpha=1-age/.62
+  for(let j=0;j<(impactKind==='DUNK'?22:12);j++){
+   let a=j*2.4,r=15+age*(45+j%5*19)
+   R(x+cos(a)*r,y+sin(a)*r*.65+age*age*96,3,3,j%2?gold:paper)
+  }g.restore()
+ }
+}
+
+let bench=[],pendingSwap=null
+const allPlayers=()=>players.concat(bench.filter(u=>u.played))
+function resetBench(){
+ pendingSwap=null
+ bench=mode===3?db.order.slice(3).map(id=>({id,name:names[id],sk:db.skill[id].slice(),s:0,pts:0,fg:0,att:0,ast:0,reb:0,stl:0,blk:0,e:1})):[]
+}
+function swapAtBreak(){
+ if(!pendingSwap||mode!==3)return
+ const [slot,index]=pendingSwap,leaving=players[slot],joining=bench[index]
+ bench[index]={...leaving,played:true}
+ players[slot]={...joining,i:slot,played:true,follow:0,swipe:0,land:0,brake:0,step:0,run:false,received:-10}
+ pendingSwap=null
+ prompt(joining.name+' ↑',2.4)
+}
+function benchDialog(){
+ if(mode!==3||!live())return
+ if(replaying)endReplay()
+ autoResume=!paused
+ const list=arr=>arr.map((u,i)=>'<option value="'+i+'">'+u.name+' · '+measurements(u)+' · '+round(u.e*100)+'%</option>').join('')
+ modal(tr('경기 기록 및 교체','Box score & subs'),boxscore()+'<div class=row><select id=outgoing>'+list(players.slice(0,3))+'</select> → <select id=incoming>'+list(bench)+'</select><button id=swap class=on>'+tr('교체 예약','Queue sub')+'</button></div><p>'+tr('다음 경기 재개 시 교체됩니다.','Substitutions take effect at the next restart.')+'</p>'+(pendingSwap?'<button id=cancelSub>'+tr('예약 취소','Cancel')+' · '+players[pendingSwap[0]].name+' → '+bench[pendingSwap[1]].name+'</button>':''))
+ function setSwap(v){pendingSwap=v;checkpoint();$('modal').close()}
+ $('swap').onclick=()=>setSwap([+$('outgoing').value,+$('incoming').value])
+ if(pendingSwap)$('cancelSub').onclick=()=>setSwap(null)
+}
+const schedule=()=>db.schedule||[1,2,3,4,5]
+const upcoming=()=>db.stage?db.rivals[db.stage-1]:schedule()[db.games.length]
+// Keep real saved balances finite. Only purchases and upgrades are free in beta.
+const BETA_UNLIMITED=true
+const signingCost=id=>BETA_UNLIMITED?0:prices[id]
+const trainingCost=BETA_UNLIMITED?0:1
+let lastPrize=null
+function reward(win,stage){
+ return {tokens:win?[15,25,65][stage]:5,tp:win?3+stage:1}
+}
+function wallet(){
+ return '<span class=wallet><b>◉ '+(BETA_UNLIMITED?'BETA · ∞':db.tokens)+tr(' 토큰',' tokens')+'</b><span>'+(BETA_UNLIMITED?'∞':db.xp)+tr(' 트레이닝 포인트',' training points')+'</span></span>'
+}
+function rewardGuide(){
+ if(BETA_UNLIMITED)return '<div class=rewards>'+wallet()+'<p>'+tr('베타에서는 영입과 훈련이 무료입니다. 시즌 보상은 기존 잔액에 적립됩니다.','Signings and training are free in beta. Season rewards still accrue.')+'</p></div>'
+ return '<div class=rewards>'+wallet()+'<p>'+tr('시즌 경기 완료 보상 · 패배 5 / 정규 승리 15 / 4강 승리 25 / 우승 65 토큰','Tokens per completed game · Loss 5 / Win 15 / Semifinal win 25 / Title 65')+'</p><small>'+tr('트레이닝 포인트는 각각 1 / 3 / 4 / 5점입니다. 잔액과 영입 선수는 다음 시즌에도 유지됩니다.','Training points follow the same order, 1 / 3 / 4 / 5. Balances and recruits carry over.')+'</small></div>'
+}
+function recruit(id){
+ if(!Number.isInteger(id)||!marketIds.includes(id)||db.order.includes(id)||db.tokens<signingCost(id))return false
+ db.tokens-=signingCost(id);db.order.push(id);db.skill[id]=homeBase[id].slice()
+ if(save())return true
+ db.order.pop();db.tokens+=signingCost(id);return false
+}
+function train(id,k){
+ if(!db.order.includes(id)||fixedPlayer(id)||db.xp<trainingCost||!(db.skill[id][k]<99))return false
+ db.xp-=trainingCost;db.skill[id][k]++
+ if(save())return true
+ db.xp+=trainingCost;db.skill[id][k]--;return false
+}
+function restoreRoster(v){
+ const group=v.world?[...v.world.players.slice(0,3),...(v.world.bench||[])]:v.players.slice(0,3)
+ for(const u of group){
+  if(v.economy!==3){
+   u.id=rookie(u.id);u.sk=db.skill[u.id].slice()
+  }
+  if(!db.order.includes(u.id))return false
+  u.name=names[u.id]
+  if(fixedPlayer(u.id))u.sk=homeBase[u.id].slice()
+ }
+ return true
+}
+function start(m,play=false,league=false,r=selectedOpp,training=false){
+autoResume=false;controlAt=-1;lastPrize=null;opening=0;debt=0;gameSeed=1+Math.floor(randomAudio()*2147483645);clearQueue();oldSpots=carryKeys=null;queueShot=signalEnd=0;impact=-10;practice=training;helper=null;feedbackUntil=0;netAt=-10;trail=[];inbound=false;breakTime=0;camZoom=.86;replay=[];replaying=false
+mode=m;season=league;opp=r;score=[0,0];quarter=1;remaining=60;paused=false;K={};ttl=0;stats=[0,1].map(()=>({fg:0,ast:0,att:0,reb:0,blk:0,stl:0}));players=[]
+for(let s of [0,1])for(let i=0;i<m;i++){let id=s?[[],[0,1,2],[1,2,0],[2,3,4],[0,3,2],[1,0,4]][opp][i]:(m===1&&db.order.includes(soloId)?soloId:db.order[i]),sk=s?opponentSkills(id):db.skill[id].slice();players.push({s,i,id,sk,name:s?foes[opp][i]:names[id],e:1,pts:0,fg:0,att:0,ast:0,stl:0,blk:0,reb:0,follow:0,swipe:0,land:0,brake:0,step:0,run:0})}
+resetBench();reset(0);cam=m===1?900:771;captured=now-1;if(!play)phase('menu');else if(season)checkpoint()
+$('one').className=m===1?'on':'';$('threeBtn').className=m===3&&!league?'on':'';$('league').className=league?'on':''
+}
+function reset(s){clearQueue();oldSpots=null;carryKeys=null;signalEnd=queueShot=0;swapAtBreak();coach="균형";helper=null;trail=[];
+side=s;clock=mode===1?12:24;drive=random()<.5?-1:1;elapsed=0;ball=null;shot=null
+let checkY=mode===1&&!practice?[260,177,343,219,301][opening++%5]:260
+for(let u of players){let atk=u.s===s,i=u.i;u.x=mode===1?(atk?750:910):600+dir(s)*(atk?[-35,132,235]:[91,217,320])[i];u.y=mode===1?checkY+(atk?0:(260-checkY)*.4):[260,99,413][i];u.f=atk?dir(s):-dir(s);Object.assign(u,{vx:0,vy:0,pace:0,beat:.5,hz:1.12,lean:0,hand:u.f,turn:u.f,lift:0,brace:0,run:false,feet:null,screen:null,reactFake:false,settle:0,received:-10,passAt:-10,jumpedAt:-10,fake:0,tired:false,opacity:1,swipe:0,follow:0,land:0,brake:0,bump:0});u.m=u.guard=false;u.j=u.cool=u.dash=u.stun=0;u.e=min(1,u.e+.22)}
+owner=players[s*mode];ctrl=players[0];check=players[(1-s)*mode];if(practice){check.x=1600;owner.x=810;phase('play')}else phase('check')
+}
+function finish(){
+if(state==='end')return
+for(let u of players){u.m=false;u.j=0;u.guard=false}
+phase('end');fx(150,.62,.09,'square');noise(.8,.38)
+if(season&&db.stage&&score[0]>score[1])noise(1.15,.48);if(!season)return
+for(let u of allPlayers().filter(p=>!p.s))for(let k of ['ast','stl','blk','reb'])db[k][u.id]+=u[k]
+let win=score[0]>score[1],roundNo=db.games.length
+lastPrize=reward(win,db.stage);db.tokens+=lastPrize.tokens;db.xp+=lastPrize.tp;allPlayers().filter(p=>!p.s).forEach(u=>db.pts[u.id]+=u.pts)
+if(roundNo<5){
+let all=schedule().slice();for(let i=0;i<roundNo;i++)all.push(all.shift())
+function record(a,b,pa,pb){
+ let w=pa>pb;db.w[w?a:b]++;db.l[w?b:a]++
+ db.margin[a]+=pa-pb;db.margin[b]+=pb-pa;db.scored[a]+=pa;db.scored[b]+=pb
+ db.fixtures.push([a,b,pa,pb])
+}
+function simulate(a,b){
+ let points=i=>round(22+random()*17+ratings[i][0]*.52+ratings[i][1]*.3+ratings[i][2]*.53)
+ let x=points(a),y=points(b);if(x===y)y+=random()<.5?1:-1;record(a,b,x,y)
+}
+record(0,opp,...score);simulate(all[1],all[4]);simulate(all[2],all[3])
+
+if(roundNo===4){let rank=ranking();if(rank.indexOf(0)>3)db.end='정규 시즌 탈락';else{db.stage=1;let i=rank.indexOf(0);let [a,b]=rank.filter((_,j)=>j!==i&&j!==3-i)
+let points=k=>round(32+db.margin[k]*.09+db.w[k]+random()*16)
+let pa=points(a),pb=points(b);if(pa===pb)pa+=2
+db.fixtures.push([a,b,pa,pb]);db.rivals=[rank[3-i],pa>pb?a:b]}}
+}else if(!win)db.end=db.stage===1?'4강 탈락':'준우승';else if(db.stage===2)db.end='리그 우승 🏆';else db.stage=2
+if(db.stage&&roundNo>=5)db.fixtures.push([0,opp,...score]);if(db.end)db.history.push([db.season,db.end,db.w[0],db.l[0]]);db.games.push(teams[opp]+'　'+score.join(' – '));if(save()){try{localStorage.removeItem('rimResume');localStorage.removeItem('rimPrevious')}catch{}}
+}
+function next(){if(practice){
+ if(shot?.foot){owner.x=shot.foot.x;owner.y=shot.foot.y;owner.feet=null}
+ owner.vx=owner.vy=owner.j=owner.follow=0;owner.m=owner.run=false
+ ball=shot=null;owner.beat=.5;owner.e=1;owner.tired=false;owner.cool=owner.dash=0;phase("play");return}if(mode===1&&max(...score)>=7)return finish()
+if(mode===3&&remaining<=0){inbound=false;fx(162,.45,.05,'square');if(quarter>=4&&score[0]!==score[1])return finish();fx(164,.28,.055,'square');quarter++;breakTime=2.3;remaining=quarter>4?30:60;reset(quarter%2?0:1);checkpoint();say(quarter>4?'OVERTIME':'QUARTER '+quarter);return}
+// A deflection out of bounds is not a new possession.
+let retainedClock=mode===3&&shot?.block&&side===after?clock:null
+let lastPos=players.map(u=>({x:u.x,y:u.y}));inbound=mode===3&&!!shot?.hit;reset(after)
+if(retainedClock!==null)clock=retainedClock
+if(inbound){let d=dir(side);for(let u of players){u.x=600+d*(u.s===side?[-382,-584,-171]:[-240,-46,-65])[u.i];if(u.s===side&&u.i===1)u.y=315}}
+oldSpots=players.map((u,i)=>({...lastPos[i],toX:u.x,toY:u.y}));transition(0);checkpoint()
+}
+function dead(s,label){clearQueue();queueShot=0;after=s;say(label,.8);phase('dead')}
+function take(u){
+let catchFrom=ball&&{...ball};u.passAt=state==='pass'&&u===pass.to?now:-10
+if(u.passAt===now&&!u.s)u.settle=now+.095
+if(catchFrom){u.received=now;u.catchDX=cl(catchFrom.x-u.x,-31,31);u.catchZ=cl(catchFrom.z,16,82);noise(.07,.15)}
+if(players.indexOf(u)!==queuedFor||u.s)clearQueue();coach="균형";if(state==="pass"&&u===pass.to){helper=pass.from;helpAt=now}else helper=null;let change=side!==u.s;side=u.s;owner=u;u.beat=.5;ball=null;shot=null;elapsed=0;if(change){clock=24;for(const p of players){p.guard=false;p.screen=null;p.dash=0}}
+setControl(side?near(players.slice(0,mode),u):u);phase('play');checkpoint()}
+// Snapshot the trigger at gather time so a buzzer or replay cannot change it.
+const legendSkills={
+ 0:['딥 레인지','Deep Range','3점 타이밍 구간 +15%. 먼 거리로 인한 추가 오차가 35% 줄어듭니다.','Three-point timing window +15%. Extra distance penalty −35%.'],
+ 1:['페이드어웨이','Fadeaway','미들슛 타이밍 구간 +15%. 페이드어웨이 미들슛은 견제 페널티가 절반으로 줄어듭니다.','Midrange timing window +15%. Fadeaway midrange shots halve the contest penalty.'],
+ 2:['파워 드라이브','Power Drive','레이업과 덩크의 슛 오차 −10%. 수비 견제에 따른 추가 오차도 40% 줄어듭니다.','Layup and dunk spread −10%. Extra contest penalty also drops by 40%.'],
+ 20:['파워 슬램','Power Slam','원 안에서 Space 한 번으로 제자리 덩크. 덩크 시 견제 페널티가 절반으로 줄어듭니다.','Tap Space inside the circle for a standing dunk. Half the dunk contest penalty.'],
+ 21:['림 수호자','Rim Protector','원 안에서 Space 한 번으로 제자리 덩크. 수비 시 블락 타이밍 구간 +25%.','Tap Space inside the circle for a standing dunk. Block timing window +25%.'],
+ 22:['클러치 메이커','Clutch Maker','슛 오차 −12%, 점프슛 타이밍 +8%. 공격 5초 이하·4쿼터나 연장 마지막 15초·1대1 매치 포인트에 −22%, +18%.','Spread −12%, jump timing +8%. At 5s on the shot clock, final 15s of Q4/OT or solo match point: −22%, +18%.']
+}
+function legendId(u){return u.s===0&&legendSkills[u.id]&&gradeOf(u.id)===3?u.id:-1}
+function standingDunk(u){return (u.id===20||u.id===21)&&legendId(u)>=0}
+function passiveCard(id){
+ if(!legendSkills[id]||gradeOf(id)!==3)return ''
+ const [ko,en,desc,english]=legendSkills[id]
+ return '<div class=passive><b>✦ '+tr('패시브 · ','Passive · ')+tr(ko,en)+'</b>'+tr(desc,english)+'</div>'
+}
+function applyLegend(s){
+ const id=legendId(s.u)
+ if(id<0)return
+ const active=id===0?s.type==='THREE':id===1?s.type==='MID':id===2?s.auto:id===22||s.type==='DUNK'
+ if(!active)return
+ s.passive=id
+ if(id===0||id===1)s.window*=1.15
+ if(id===22){
+  s.clutch=!practice&&(clock<=5||(mode===1?max(...score)>=6:quarter>=4&&remaining<=15))
+  if(!s.auto)s.window*=s.clutch?1.18:1.08
+ }
+}
+function legendSpread(s,spread,pressure,deep){
+ switch(s.passive){
+  case 0:return spread-deep*.127*.35
+  case 1:return spread-(s.fade?pressure*6.5:0)
+  case 2:return (spread-pressure*11*.4)*.90
+  case 20:return spread-pressure*(11-3)*.5
+  case 22:return spread*(s.clutch?.78:.88)
+  default:return spread
+ }
+}
+function passiveHUD(){
+ if(!live()||paused||!shot||!['up','flight','dead'].includes(state))return
+ const id=shot.defensivePassive??shot.passive
+ if(id==null||!legendSkills[id])return
+ const [ko,en]=legendSkills[id]
+ const title='✦ '+tr(ko,en)+(shot.clutch?'  ·  CLUTCH':'')
+ const w=min(190,title.length*11+22)
+ R(13,13,w,24,'#111528ed');R(13,13,3,24,gold)
+ T(title,23,30,12,gold,'left','system-ui')
+}
+function jump(u){if(state==="up"&&u===owner)return (shot.type==="DUNK"?47:shot.auto?43:shot.type==="THREE"?46:50)*(1+.018*bodyType(u.id))*sin(PI*.66*max(0,t-.095)/(shot.len-.095));return u.j>0?sin(PI*u.j/.65)*58:0}
+function zoneRating(id,level,zone){return min(99,specialties[id][zone]+level-homeBase[id][0])}
+function shoot(u){clearQueue();for(let v of players){v.react=false;v.delay=(random()-.45)*.21}
+let d=dist(u),type=shotChoice(u),auto=type==='DUNK'||type==='LAYUP'
+shot={speed:hypot(u.vx,u.vy),foot:{x:u.x,y:u.y},fade:!auto&&!side&&input()[0]<-.1&&u.vx< -75&&now>=(u.settle||0),type,auto,u,d,len:auto?(type==='DUNK'?.51:.56):(type==='MID'?.85:.73)+[0,-.04,.02,.04,.06][bodyType(u.id)],aim:.76+(random()-.5)*(.55-dif()*.1),window:type==='MID'?(!u.s&&u.id===1?.116:.1):(!u.s&&u.id===0?.078:.065),try:false}
+if(!u.s){
+ if(u.id===25&&type==='THREE'&&now-(u.passAt??-5)<.8&&contest(u).pressure<.25)shot.window*=1.14
+ if(u.id===23&&type==='MID'&&shot.speed>90)shot.window*=1.15
+ if(u.id===24&&type==='THREE'&&shot.speed>90)shot.window*=1.12
+ if(shot.fade&&u.id===22)shot.window*=1.18
+ if(type==='MID'&&u.id===13)shot.window*=1.16
+ if(type==='THREE'&&(u.id===10&&contest(u).pressure<.18||u.id===15&&now-(u.passAt??-5)<.8))shot.window*=1.16
+}
+applyLegend(shot)
+shot.center=cl(.75+(u.e-1)*.055-(shot.fade?.045:0),.61,.8)
+shot.window*=cl(.76+u.e*.24-contest(u).pressure*.16-max(0,d-350)*.0006,.6,1)
+if(!u.s&&!practice&&dif()===0)shot.window*=1.16
+if(u.s)shot.aim=cl(shot.center+(shot.aim-.76)*[.97,.78,.62][dif()],.33,.97)
+shot.pick=dribble(u);u.vx=u.vy=0;u.f=dir(side);u.m=false;u.j=.65;u.guard=false;u.dash=0;phase('up');fx(240)
+}
+// World coordinates are floor x/y and height z. Resolve baskets on a downward crossing.
+function contest(u){
+ let h=hoop(u.s),d=max(1,D(h,u)),pressure=0,blocker=null
+ for(let v of enemy(u)){
+  if(v.stun||practice)continue
+  let gap=max(1,D(u,v)),along=((v.x-u.x)*(h.x-u.x)+(v.y-u.y)*(h.y-u.y))/d
+  let lateral=sqrt(max(0,gap*gap-along*along))
+  if(along< -4)continue
+  let reach=cl((103+reachEdge(v,u)-gap)/65,0,1)*(.3+.7*max(0,along/gap))*(.85+v.sk[2]/500)
+  pressure+=reach*(v.guard||v.j?.95:.36)
+  if(!blockZone(v,u)&&abs(v.j-.44)<blockWindow(v)&&jump(v)>25)blocker=v
+ }
+ return {pressure:min(1,pressure),blocker}
+}
+function release(){
+ let {type,auto,u,d,len}=shot,h=hoop(side),{pressure,blocker}=contest(u)
+ let delta=t/len-(shot.center??.75),err=auto?0:abs(delta)/shot.window,green=!auto&&err<=1
+ let quality=auto?1:Math.exp(-.18*err*err),deep=max(0,d-340)
+ const zone=auto?2:type==='MID'?1:0
+ let rating=u.s?cl(u.sk[0]+[[3,-5,-16],[-16,5,3],[-7,-3,10],[-10,0,19],[-17,0,30]][u.id][zone]*.64,40,99):zoneRating(u.id,u.sk[0],zone)
+ let spread=(auto?(type==='DUNK'?19.6:17.25):type==='MID'?18.8:22.7)+pressure*(auto?11:13)+(1-quality)*31+(!auto&&!side&&t>=len?49:0)+deep*(!u.s&&u.id===0?.127:.181)+(82-rating)*(auto?.12:zone===0?.31:.21)+(1-u.e)*4+(shot.fade?(!u.s&&u.id===1?.35:2):0)+shot.speed*(auto?.001:.008)
+ if(!u.s){
+ if(u.id===23&&type==='LAYUP'&&shot.speed>90)spread-=1.5
+ if(u.id===24&&type==='THREE'&&shot.speed>90)spread-=min(1.7,shot.speed*.005)
+ if(u.id===20&&auto)spread-=pressure*3+(type==='DUNK'?2.5:0)
+ if(u.id===22&&shot.fade)spread-=2.2
+ if(type==='LAYUP'&&u.id===17)spread-=1.9
+ if(type==='DUNK'&&(u.id===12||u.id===16))spread-=2.2
+ if(shot.fade&&u.id===13)spread-=1.7
+}
+if(auto||t<len)spread=legendSpread(shot,spread,pressure,deep)
+spread=max(3,spread+(side?[8,2.4,1][dif()]:dif()===0?-1.6:0)*(type==='DUNK'?.25:1))
+ if((h.x-u.x)*dir(side)<-5)spread+=15
+ let theta=random()*2*PI,radius=spread*random()**.86
+ let dx=cos(theta)*radius+dir(side)*cl(delta*32,-10,10)*(auto?0:1),dy=sin(theta)*radius
+ let p=gather(u),bank=type==='LAYUP'&&(h.x-p.x)*dir(side)>6&&abs(p.y-h.y)<83
+ let dur=type==='DUNK'?.14:cl(.38+d/740,.43,1.22)
+ let tx=h.x+dx,ty=h.y+dy
+ if(bank)tx=h.x+dir(side)*23+(dir(side)*23-dx)/.72
+ let G=780
+ ball={...p,vx:(tx-p.x)/dur,vy:(ty-p.y)/dur,vz:(109-p.z)/dur+G*dur/2}
+ Object.assign(shot,{hit:false,block:!!blocker,green,pressure,dur,rims:0,bank,spin:8,from:p})
+ stats[side].att++;u.att++
+ if(blocker){
+  if(legendId(blocker)===21)shot.defensivePassive=21
+  stats[1-side].blk++;blocker.blk++;ball.vx=-dir(side)*248;ball.vy=cl((u.y-blocker.y)*5,-155,155);ball.vz=-148
+  fx(119,.14,.12);noise(.15,.45);fx(68,.24,.11,'triangle')
+ }else if(green)fx(990,.13)
+ if(!side){u.outside=(u.outside||0)*.64+(zone===0?1:0);u.inside=(u.inside||0)*.64+(zone===2?1:0)}
+ let timing=auto?(type==='DUNK'?'덩크':'레이업'):t>=len&&!side?tr('입력 놓침','No release'):err<.23?tr('완벽','Perfect'):green?'그린':delta<0?'빠름':'늦음'
+ feedback=blocker?'블락 · '+blocker.name:timing+'  ·  '+(auto?'':Math.round(delta*len*1000)+'ms  ·  ')+'견제 '+round(pressure*100)+'%'
+ if(side&&!blocker)feedback=blockRead(u)+'  ·  견제 '+round(pressure*100)+'%';feedbackUntil=now+1.9
+ u.follow=.38;u.j=.65/PI*Math.asin(min(1,jump(u)/58));phase('flight')
+ if(blocker)say('BLOCK!',.5)
+}
+function resolveShot(made){
+ let {u,type,block}=shot
+ shot.hit=made
+ if(made){
+  let n=mode===1?1:type==='THREE'?3:2
+  score[side]+=n;u.pts+=n;stats[side].fg++;u.fg++
+  if(helper&&helper.s===u.s&&helper!==u&&now-helpAt<4.2){helper.ast++;stats[side].ast++}
+  impact=now;impactKind=type;netAt=now;netSide=side;
+  if(!shot.rims&&!shot.bounced){noise(.115,.8);fx(235,.11,.045,'triangle')}
+  if(shot.green)fx(1260,.15,.04,'sine')
+  if(type==='DUNK'){noise(.09,.39);fx(44,.44,.15,'triangle');fx(74,.34,.22,'triangle');noise(.11,.82)}
+  cheer=type==='DUNK'?1.5:n===3?1.1:.7
+  if(type==='DUNK'){fx(98,.23,.16);fx(388,.15,.06,'triangle')}
+  noise(.24,.64);noise(cheer+.32,.26*cheer);if(mode===3&&quarter>=4&&abs(score[0]-score[1])<4)noise(1.15,.27)
+  dead(mode===1?side:1-side,(type==='DUNK'?'SLAM  ':shot.rims?'RIM IN  ':!shot.bounced?'SWISH  ':'BANK  ')+u.name+' +'+n);return
+ }
+ if(mode===1||remaining<=0){dead(1-side,block?'BLOCK!':'MISS');return}
+ ball.vx=cl(ball.vx,-300,300);ball.vy=cl(ball.vy,-300,300);phase('loose')
+}
+// Simulation clock. Only whole steps enter the game or collision solver.
+const STEP=1/120
+let debt=0,gameSeed=1,queuedFor=-1,quickRelease=false,restoring=false,lastSave=0,opening=0
+function random(){gameSeed=gameSeed*16807%2147483647;return gameSeed/2147483647}
+function advance(seconds){
+ if(paused||replaying)return
+ debt+=seconds
+ while(debt+1e-10>=STEP){debt-=STEP;tick(STEP)}
+}
+function dunkRadius(u){return (u.id===12||u.id===16||u.id===20?79:69)+(heightCM(u)-197)*.37}
+function dunkReason(u){
+ let h=hoop(u.s),d=D(u,h),speed=hypot(u.vx,u.vy)
+ if(d>=dunkRadius(u))return '안쪽 원까지 접근'
+ if(standingDunk(u))return ''
+ if(u.e<=.16||u.tired)return '체력 회복 필요'
+ if(!u.run||speed<152)return 'Shift로 달리기'
+ if((h.x-u.x)*dir(u.s)<1||(u.vx*(h.x-u.x)+u.vy*(h.y-u.y))<.48*speed*d)return '림 정면으로 접근'
+ if(!practice&&enemy(u).some(v=>v.guard&&D(u,v)<52&&D(v,h)<d&&D(v,h)<30))return '수비가 길을 막음'
+ return ''
+}
+function blockZone(v,u){
+ let h=hoop(u.s),d=max(1,D(h,u)),along=((v.x-u.x)*(h.x-u.x)+(v.y-u.y)*(h.y-u.y))/d
+ let lateral=abs((v.x-u.x)*(h.y-u.y)-(v.y-u.y)*(h.x-u.x))/d
+ if(v.stun)return '균형 회복 중'
+ if(along<=0)return '뒤쪽 수비'
+ if(along>=68+reachEdge(v,u)+(v.id===21?5:0))return '거리 멂'
+ if(lateral>=25+v.sk[2]*.09+reachEdge(v,u)*.5)return '정면으로 이동'
+ return ''
+}
+function blockWindow(v){return (.078+(v.sk[2]-72)*.0007)*(v.id===21&&legendId(v)===21?1.25:1)}
+function blockReady(v,u){
+ if(v.j||blockZone(v,u))return false
+ let until=shot.len*(shot.auto?1:(u.s?shot.aim:shot.center??.75))-t
+ return until>.21-blockWindow(v)&&until<.21+blockWindow(v)+.065
+}
+function separate(dt){
+ for(let i=0;i<players.length;i++)for(let j=i+1;j<players.length;j++){
+  let u=players[i],v=players[j],gap=D(u,v),size=39
+  if(gap>=size)continue
+  let nx=gap?(u.x-v.x)/gap:1,ny=gap?(u.y-v.y)/gap:0
+  let mass=a=>massKG(a)*(a.guard?2.1:1)*(a===owner&&state==='up'?1.2:1)
+  let a=mass(v)/(mass(u)+mass(v)),b=1-a
+  let impulse=max(0,-((u.vx-v.vx)*nx+(u.vy-v.vy)*ny))
+  for(let [p,w] of [[u,a],[v,-b]]){
+   p.x+=nx*(size-gap)*w;p.y+=ny*(size-gap)*w
+   p.vx+=nx*impulse*w;p.vy+=ny*impulse*w
+   if(impulse>145){p.brake=.18;p.dash=0;p.bump=cl(impulse*w/260,-1,1)*nx}
+  }
+ }
+ for(let u of players){
+  if(practice&&u.s)continue
+  u.x=cl(u.x,mode===1?615:16,1184);u.y=cl(u.y,12,508)
+ }
+}
+function driveShot(dt){
+ let u=owner,p=min(1,t/shot.len),h=hoop(side),d=dir(side)
+ if(shot.auto){
+  let k=shot.type==='DUNK'?1:.54,q=cl((p-.05)/.86,0,1)
+  let stride=q*q*(3-2*q)*k,dx=(h.x-d*17-shot.foot.x),dy=h.y-shot.foot.y
+  let amount=max(0,stride-(shot.travel||0))
+  u.x+=dx*amount;u.y+=dy*amount;shot.travel=stride
+  if(p<.42)u.step+=dt*16
+ }else if(shot.fade)u.x-=dt*83
+}
+function flight(dt){
+ // Swept segment broken into intervals shorter than a quarter of the contact radius.
+ let n=max(1,Math.ceil((hypot(ball.vx,ball.vy,ball.vz)+780*dt)*dt/1.4))
+ for(let i=0;i<n&&state==='flight';i++)integrateFlight(dt/n)
+}
+function integrateFlight(dt){
+ let b=ball,h=hoop(side),d=dir(side),old=b.z,x=b.x,y=b.y
+ b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt-390*dt*dt;b.vz-=780*dt
+ if(!shot.block){
+  let wall=(b.x-h.x)*d
+  if(wall>=23&&(x-h.x)*d<=23&&abs(b.y-h.y)<52&&b.z>104&&b.z<164&&b.vx*d>0){
+   b.x=h.x+d*22.999;noise(.075,.17);fx(174,.09,.045,'triangle');b.vx*=-.72;b.vy*=.985;b.vz+=shot.spin*.33;shot.bounced=true;fx(184,.12,.09,'triangle')
+  }
+  let rad=D(b,h),gap=rad-17,zz=b.z-109,l=hypot(gap,zz)
+  if(l<6.4&&rad>1){
+   let nx=(b.x-h.x)/rad*gap/max(.001,l),ny=(b.y-h.y)/rad*gap/max(.001,l),nz=zz/max(.001,l),vn=b.vx*nx+b.vy*ny+b.vz*nz
+   b.x+=nx*(6.401-l);b.y+=ny*(6.401-l);b.z+=nz*(6.401-l)
+   if(vn<0){
+    b.vx=(b.vx-1.55*vn*nx)*.74-d*nz*shot.spin;b.vy=(b.vy-1.55*vn*ny)*.74;b.vz=(b.vz-1.55*vn*nz)*.79
+    shot.spin*=.64;shot.rims++
+    if(vn< -24){fx(570+randomAudio()*40,.18,.065,'triangle');noise(.055,.18)}
+   }
+  }
+  if(old>=109&&b.z<109){
+   let f=(old-109)/(old-b.z)
+   if(hypot(mix(x,b.x,f)-h.x,mix(y,b.y,f)-h.y)<10.601){resolveShot(true);return}
+  }
+ }
+ if(b.z<95&&b.vz<0||t>2.4)resolveShot(false)
+}
+function makeQueue(){
+ queuedFor=players.indexOf(state==='pass'?pass.to:owner);queueShot=now+.225
+}
+function clearQueue(){queuedFor=-1;queueShot=0;quickRelease=false}
+
+function passTo(v){pass={origin:dribble(owner),from:owner,to:v,len:cl(D(owner,v)/(owner.s?870:870+(specialties[owner.id][3]-80)*11),.19,.65)};ball={...pass.origin};phase('pass');fx(330)}
+function input(){let x=+!!K.d-!!K.a+joy[0],y=+!!K.s-!!K.w+joy[1];return [x,y]}
+function press(q){if(!paused&&!replaying&&['q','x','e','c','f'].includes(q))clearQueue();
+if(q==='r'){showReplay();return}
+if(replaying)return;if(breakTime>0&&q!=='p'&&q!=='enter')return
+if(!paused&&mode===3&&(side||state==='loose'||state==='flight')&&live()&&['digit1','digit2','digit3'].includes(q)){setControl(players[Number(q.slice(-1))-1]);return}
+if(q==='p'||q==='enter')return toggle()
+if(paused||$('modal').open)return
+if(!live()){if(q==='space'&&state==='menu')toggle();return}
+let u=ctrl;if(['w','a','s','d'].includes(q))u.settle=0
+if(q==='e'&&mode===3&&!side&&state==='play'){coach=coach==='스크린'?'컷인':coach==='컷인'?'균형':'스크린';say(coach==='스크린'?'SCREEN':coach==='컷인'?'CUT':tr('자유 공격','FREE'),.68);return}
+if(q==='q'&&mode===3&&(side||state==='loose'||state==='flight')&&state!=='dead'){setControl(players[(ctrl.i+1)%mode]);return}
+if(q==='f'&&!side&&state==='play'&&!u.j&&!u.cool&&!u.stun){u.cool=.66;u.fake=.35;fx(208);return}
+if(q==='space'&&!side&&(state==='pass'||state==='check'||state==='play'&&(u.fake||u.stun||u.j))){
+ let delay=state==='pass'?pass.len-t:state==='check'?checkTime()-t:max(u.fake||0,u.stun,u.j)
+ if(delay<.16&&state!=='check'){makeQueue();prompt('슛 예약',.18)}
+ else prompt(state==='pass'?'패스 중':state==='check'?'준비 중':u.fake?'페이크 중':'착지 중')
+ return
+}
+if(u.fake>0){prompt('페이크 중');return}
+if(q==='space'&&state==='up'&&!side&&!shot.auto){if(t<.17){prompt('공을 올리는 중',.2);return}return release()}
+if(u.j||u.stun){prompt(u.j?"착지 중":"균형 회복 중");return}
+if(q==='space'&&(state==='loose'||mode===3&&state==='flight'&&ball.vz<0||(side&&['play','up','pass'].includes(state)))){u.j=.65;u.jumpedAt=now;u.guard=false;fx(230);return}
+if(state!=='play')return
+if(q==='space'&&!side)shoot(u)
+if(q==='x'&&!side&&mode===3){u.dash=0;passTo(targetPass(u))}
+if((q==='c'||q==='f')&&u.cool)prompt('잠시 후 재사용');if(q==='c'&&!u.cool){if(!side&&u.e<=.17){prompt('체력 부족');return}u.cool=1.08;if(!side){u.e-=.17;u.dash=.24;fx(165)}else if(side)steal(u)}
+}
+const styles=['균형','속공','외곽','골밑','압박','패스'],foes=[[],['KAI','FIN','ZED'],['ASH','NEO','LUX'],['RAJ','SUN','LEO'],['TAE','REX','IAN'],['JIN','RAY','FOX']]
+const ratings=[[],[1,6,-4],[7,0,-6],[-2,1,6],[-4,2,9],[4,3,0]]
+function opponentSkills(i){return base[i].map((v,j)=>cl(v+ratings[opp][j]+min(9,db.season-1),50,98))}
+function lane(a,b){
+ let x=b.x-a.x,y=b.y-a.y,m=100
+ for(let v of enemy(a)){
+  let r=((v.x-a.x)*x+(v.y-a.y)*y)/max(1,x*x+y*y)
+  if(r>.1&&r<.95)m=min(m,hypot(v.x-a.x-x*r,v.y-a.y-y*r))
+ }
+ return m
+}
+function passValue(v){return .65*D(v,near(enemy(v),v))-.14*dist(v)+lane(owner,v)*.55+(v.s?v.sk[0]+(dist(v)<107?v.id*5:three(v)?(1-v.id)*6:0):specialties[v.id][dist(v)<107?2:three(v)?0:1])*.56}
+function targetPass(u){
+ let [x,y]=input(),rank=v=>x||y?((v.x-u.x)*x+(v.y-u.y)*y)/max(1,D(u,v))+lane(u,v)*.0017:passValue(v)
+ return players.slice(0,mode).filter(v=>v!==u).sort((a,b)=>rank(b)-rank(a))[0]
+}
+function steal(v){
+ let p=dribble(owner),gap=D(v,p);if(gap>0)v.f=p.x>v.x?1:-1;v.reach=cl(gap,12,31);v.reachZ=cl(p.z,16,40)
+ v.cool=1.28;v.swipe=.28;v.e=max(0,v.e-.08)
+ if(gap<29+v.sk[2]*.14&&p.z<40&&abs(v.y-p.y)<28&&random()<cl(.73-gap*.011+(v.sk[2]-75)*.007,.1,.85)){
+  stats[v.s].stl++;v.stl++;noise(.07,.16);fx(500)
+  if(mode===1)dead(v.s,'STEAL');else{take(v);say('STEAL')}
+ }else {v.stun=.24;if(v===ctrl)prompt(gap>=29+v.sk[2]*.14?tr('공과 거리 멂','Out of reach'):p.z>=40?tr('바운드 때 시도','Wait for bounce'):tr('스틸 실패','Missed steal'),.65)}
+}
+function ai(u,dt){
+ if(practice||u.fake||u.stun)return
+ let x=u.x,y=u.y,run=false,h=hoop(side),d=dir(side),def=u.s!==side
+ u.guard=false
+ if(state==='loose'){
+  x=ball.x+ball.vx*.1;y=ball.y+ball.vy*.1;run=true
+  if(D(u,ball)<44&&ball.z<122&&ball.vz<0&&!u.j)u.j=.65
+ }else if(u===owner&&state==='flight'){
+  x=mix(u.x,h.x,.68);y=mix(u.y,h.y,.68);run=dist(u)<255
+ }else if(u===owner){ 
+  if(state!=='play')return
+  let v=near(enemy(u),u),gap=D(v,u),r=dist(u),urgent=clock<1.1||remaining<1.1,late=quarter>=4&&remaining<9
+  let need3=late&&score[0]-score[1]>=3&&remaining<6,hold=late&&score[1]>score[0]&&clock>=remaining
+  if(hold&&remaining<clock-.03){move(u,gap<86?u.x-v.x:0,gap<86?u.y-v.y:0,false,dt);return}
+  if(need3&&mode===3&&!three(u)&&remaining>.76){
+   const shooters=players.filter(w=>w.s===side&&w!==u&&three(w)&&dist(w)<440&&lane(u,w)>22&&D(u,w)/870+.66<min(clock,remaining))
+   if(shooters.length){passTo(shooters.sort((a,b)=>passValue(b)-passValue(a))[0]);return}
+  }
+  if(need3&&three(u)&&remaining<2.4&&r<445){shoot(u);return}
+  if(!urgent&&!need3&&clock>1.6&&remaining>1.6&&elapsed>.55&&gap<72&&r<295&&!u.cool&&!v.j&&random()<dt*(.12+.11*dif())){u.fake=.33;u.cool=2.4;u.vx=u.vy=0;return}
+  if(!need3&&mode===3&&clock>3&&remaining>2&&elapsed>.72&&r>102&&random()<dt*(opp===5?2.1:.94)){
+   let choices=players.filter(w=>w.s===side&&w!==u&&lane(u,w)>32&&D(w,near(enemy(w),w))>59&&(dist(w)<r-55||gap<79||opp===5&&elapsed>1.4))
+   if(choices.length){passTo(choices.sort((a,b)=>passValue(b)-passValue(a))[0]);return}
+  }
+  let open=gap>87&&r<361,range=opp===2||need3||u.id===0&&opp!==3
+  let pullup=u.id===1&&r>120&&r<253&&gap>65&&elapsed>.78&&random()<dt*2
+  if(need3&&r>445&&!urgent){move(u,h.x-d*325-u.x,260-u.y,true,dt);return}
+  if(need3&&!three(u)&&!urgent){move(u,-d*max(100,abs(u.x-h.x)),(u.y-h.y)*.7,true,dt);return}
+  if(urgent&&mode===3&&r>430&&min(clock,remaining)>.88){
+   const outlet=players.filter(w=>w.s===side&&w!==u&&dist(w)<340&&lane(u,w)>26&&D(u,w)/870+.62<min(clock,remaining)&&(!need3||three(w)))
+   if(outlet.length){passTo(outlet.sort((a,b)=>dist(a)-dist(b))[0]);return}
+  }
+  if(urgent||!need3&&pullup||elapsed>(dif()===0?.68:.36)&&!hold&&(r<58&&!need3||open&&random()<dt*(range?3.2:.55)||elapsed>3.6&&r<412||need3&&three(u)&&remaining<4&&r<445)){
+   shoot(u);return
+  }
+  x=h.x-d*(need3||range&&clock>7&&elapsed<1.45?325:14);y=260+(opp===2&&r>200?drive*76:0);run=!need3&&(r>315||r<164&&u.i!==1&&(dif()>0||u.i===2)||opp===3)
+  if(gap<92&&(v.x-u.x)*d>0&&r>62){
+   if(u.y<75)drive=1;else if(u.y>445)drive=-1
+   y=u.y+drive*132;x=u.x+d*97
+   if(!u.cool&&gap<66){u.dash=.14;u.cool=1.55}
+  }
+ }else if(def){
+  let target=players[side*mode+u.i]
+  if(mode===1)target=owner
+  else if(!u.s&&ctrl.i!==owner.i&&D(ctrl,owner)<105&&u.i===owner.i)target=players[mode+ctrl.i]
+  let r=max(1,D(target,h)),sep=target===owner?cl((opp===4&&u.s?44:61)+(u.s?(1-dif())*7:0)+(target.inside||0)*6-(target.outside||0)*10,32,82):85
+  x=target.x+cl(target.vx*.1,-24,24)+(h.x-target.x)*min(.84,sep/r);y=target.y+cl(target.vy*.13,-26,26)+(h.y-target.y)*min(.84,sep/r)
+  if(mode===3&&target!==owner&&dist(owner)<207&&D(u,h)<279&&D(near(enemy(owner),owner),owner)>64&&u===near(enemy(owner).filter(v=>v.i!==owner.i&&v!==ctrl),owner)){
+   x=mix(owner.x,h.x,.45);y=mix(owner.y,h.y,.45)
+  }
+  if(target.fake&&!u.j&&!u.reactFake&&D(u,target)<84){u.reactFake=true;if(random()<cl(.53-(u.sk[2]-65)*.008-.08*dif(),.09,.55))u.j=.65}
+  if(!target.fake)u.reactFake=false
+  if(state==='flight'&&D(u,h)<205){x=mix(target.x,h.x,.68);y=mix(target.y,h.y,.68)}
+  run=D(u,target)>132
+  let gap=D(u,owner)
+  u.guard=gap<94&&!u.j
+  if(state==='up'&&gap<78&&!u.react&&jump(owner)>15&&t>(dist(owner)<110?.29:.37)+u.delay){
+   u.react=true;if(random()<[.07,.20,.39][u.s?dif():1])u.j=.65
+  }
+  if(state==='play'&&!u.cool&&gap<64&&dribble(owner).z<31&&random()<dt*(u.s?.075+.15*dif():.2)){steal(u);return}
+ }else{
+  let i=(u.i-owner.i+mode)%mode,wing=(i===1?-1:1)*(owner.y<150?-1:1)
+  let cut=i===2&&(elapsed>1.4&&elapsed<3.1||!side&&coach==="컷인")&&dist(owner)>150
+  x=h.x-d*(cut?51:i===1?266:127)+24*sin(now+i);y=260+wing*(cut?38:i===1?169:137)+26*cos(now*1.3+i)
+  if(!cut&&dist(owner)>150){
+   const sniper=[10,15,24,25].includes(u.id)||bodyType(u.id)===0||u.id===1&&opp===2
+   if(u.id===20){x=h.x-d*54;y=260+wing*56}
+   if(sniper||u.id===21&&i===1){x=h.x-d*238;y=260+wing*211}
+   let shade=near(enemy(u),{x,y})
+   if(D(shade,{x,y})<80){x-=d*54;y=cl(y+wing*28,35,485)}
+   if(abs(y-owner.y)<65&&abs(x-owner.x)<155)y=cl(owner.y+(owner.y>260?-133:133),42,478)
+  }
+  if(!side&&i===2&&coach==='컷인'&&dist(owner)>150){
+   const freeSide=wing
+   y=260+freeSide*44;x=h.x-d*58
+  }
+  if((!side&&coach==='스크린'||side&&opp===5&&elapsed>.4&&elapsed<2)&&i===2&&dist(owner)>148&&state==='play'){
+   let v=near(enemy(owner),owner);if(!u.screen||now>u.screen.expires){u.screen={x:v.x+14*d,y:v.y+(owner.y>260?-36:36),expires:now+.85}}x=u.screen.x;y=u.screen.y;run=D(u,u.screen)>58
+  }
+  else u.screen=null
+  if(dist(owner)<148){x=h.x-d*235;y=260+wing*202}
+  if(state==='flight'&&(i===2||bodyType(u.id)>=3)){x=h.x-d*53;y=260+(owner.y>260?-48:48)}
+  run=run||cut||D(u,{x,y})>310
+ }
+ move(u,abs(x-u.x)>5?x-u.x:0,abs(y-u.y)>5?y-u.y:0,run,dt)
+ if(def&&abs(owner.x-u.x)>12)u.f=owner.x>u.x?1:-1
+}
+
+const smooth=(a,b,k,dt)=>mix(a,b,1-Math.exp(-dt*k))
+function move(u,x,y,run,dt){
+let len=hypot(x,y),active=len>.08&&!u.stun&&u.j<.22
+u.run=!!(active&&run&&u.e>.06&&!u.tired)
+u.e=cl(u.e+dt*(u.run?-.31:active?.125:.18),0,1)
+if(u.e<.06)u.tired=true;if(u.e>.32)u.tired=false
+let speed=(u.dash?535:u.guard?172:u.run?335:225)*(1+(u.sk[1]-77)*.004)*(u.s?.89+dif()*.052:1)
+if(u!==ctrl&&!u.dash)speed=min(speed,len*9)
+if(u.m&&hypot(u.vx,u.vy)>190&&(!active||u.vx*x+u.vy*y<0)&&!u.brake){u.brake=.24;if(u===ctrl){noise(.09,.11);fx(1420,.075,.013,'triangle')}}
+let target=active?speed/max(len,.001):0,k=u.dash?32:!active?29:u.vx*x+u.vy*y<0?26:18
+k*=cl(1-(massKG(u)-96)*.006,.83,1.11)
+u.vx=smooth(u.vx,target*x,k,dt);u.vy=smooth(u.vy,target*y,k,dt)
+u.x+=u.vx*dt;u.y+=u.vy*dt
+let v=hypot(u.vx,u.vy);u.m=v>12;u.step+=dt*v*(u.guard?.065:.05)
+if(abs(u.vx)>26&&(!u.guard||u===ctrl))u.f=Math.sign(u.vx)
+}
+function animate(dt){
+for(let u of players){
+let hidden=[ctrl,owner].some(v=>v&&u!==v&&u!==ctrl&&u!==owner&&u.y>v.y&&abs(X(u.x,u.y)-X(v.x,v.y))<40&&u.y-v.y<138)
+u.opacity=smooth(u.opacity??1,hidden?.45:1,17,dt)
+let v=u.m?hypot(u.vx,u.vy):0
+u.pace=smooth(u.pace,min(1.35,v/228),16,dt)
+u.bump=(u.bump||0)*Math.exp(-dt*13);u.lean=smooth(u.lean,cl(u.m?u.vx/282:0,-1,1),13,dt)
+u.hand=smooth(u.hand,u.f,18,dt);u.turn=smooth(u.turn,u.f,13,dt);u.twist=smooth(u.twist||0,cl((u.vy||0)/330,-1,1),10,dt)
+u.lift=smooth(u.lift,u.j||u.guard||u.fake||u.follow||state==='up'&&u===owner?1:0,18,dt)
+u.brace=smooth(u.brace,u.guard?1:0,14,dt)
+if(u!==owner||ball||state==='up')continue
+let old=u.beat
+u.hz=smooth(u.hz,u.dash?4.6:u.run?3.32:1.12+min(1,v/225)*.69,u.dash?35:12,dt)
+u.beat+=dt*u.hz
+if(state==='play'&&Math.floor(old)!==Math.floor(u.beat)){fx(102+u.hz*8+randomAudio()*15,.09+.02*randomAudio(),.079+.021*randomAudio());noise(.032,.24)}
+
+}}
+function bounce(u){let r=u.beat%1;return 4*r*(1-r)}
+function dribble(u){let r=cl((now-(u.received??-8))/.145,0,1),rush=cl((u.hz-1.12)/2.4,0,1);return {x:u.x+mix(u.catchDX||0,(u.hand*(24+3*sin(u.beat*PI*2))+u.lean*9)/scale(),r),y:u.y,z:mix(u.catchZ||0,10+(36-11*rush)*bounce(u),r)}}
+function gather(u){
+ let progress=cl(t/shot.len,0,1),p=cl(t/(shot.auto?.24:.17),0,1),a=p*p*(3-2*p)
+ let dunk=shot.type==='DUNK',reach=dunk?18:shot.auto?20:15
+ let extension=dunk?94-13*cl((progress-.72)/.28,0,1):shot.auto?78+9*progress:(mode===1?82:73)+13*cl((progress-.47)/.25,0,1)
+ return {x:mix(shot.pick.x,u.x+u.f*reach/(dunk?1:scale()),a),y:u.y,z:mix(shot.pick.z,extension,a)+jump(u)}
+}
+// Remove floating point residue at whole seconds (horn, HUD and clutch triggers).
+function countdown(value,dt){
+ const left=max(0,value-dt),nearest=round(left)
+ return abs(left-nearest)<1e-9?nearest:left
+}
+function tick(dt){
+if(paused)return
+if(breakTime>0){breakTime=max(0,breakTime-dt);return}
+if(season&&now-lastSave>.75)checkpoint();now+=dt;t+=dt;ttl-=dt
+animate(dt);if(!live())return;for(const b of bench)b.e=min(1,b.e+dt*.08)
+let focus=ball||owner
+if(mode===3){let separate=abs(focus.x-ctrl.x);camZoom=smooth(camZoom,cl(780/(separate+160),.61,.86),5,dt)}
+if(state==='flight'){trail.push({...ball});if(trail.length>15)trail.shift()}else trail=[]
+
+cam+=((mode===1?900:cl(mix(focus.x+(focus.vx||0)*.045,ctrl.x,.31)+dir(side)*cl((hoop(side).x-focus.x)*dir(side)*.4,0,187),340/camZoom,1200-340/camZoom))-cam)*(1-Math.exp(-dt*5.7))
+for(let u of players){
+ if(u.j>0&&u.j<=dt){u.land=.19;if(u===ctrl)noise(.06,.105)}
+ for(let key of ['j','cool','dash','stun','land','follow','swipe','fake','brake'])u[key]=max(0,(u[key]||0)-dt)
+}
+if(state==='check'){transition(dt);return}
+if(state==='dead'){for(let u of players)u.m=false;if(ball&&shot&&!shot.hit){ball.x=cl(ball.x-dir(side)*dt*114,20,1180);ball.z=max(9,90+50*t-430*t*t)}if(t>(practice?.42:.68))next();return}
+if(mode===3)remaining=countdown(remaining,dt)
+// A legal release can score after zero. Only a rim touch cancels the pending violation.
+if(!practice&&state==='flight'&&!shot.block&&!shot.rims)clock=countdown(clock,dt)
+if(!practice&&(['play','pass','up'].includes(state)||state==='loose'&&!shot?.rims||state==='flight'&&shot?.block)){clock=countdown(clock,dt);if(!clock||!remaining){dead(1-side,!remaining?'BUZZER':'TIME OUT');fx(160,.42,.05,'square');return}}
+if(state==='play')elapsed+=dt
+let before=state,oldOwner=owner
+for(let u of players){
+if(u===owner&&(state==='up'||state==='pass'||state==='flight'&&u.follow>0)){u.m=false;u.vx=u.vy=0;continue}
+if(u===ctrl){let [x,y]=commands();u.guard=side&&K.x&&!u.j&&!u.stun;if(u===owner&&u.settle>now&&!K.shift&&!u.dash){x=0;y=0}if(u.dash&&!x&&!y){x=u.f;y=.18*drive}move(u,x,y,K.shift,dt);if(side&&!x)u.f=owner.x>u.x?1:-1}
+else ai(u,dt)
+if(before!==state||oldOwner!==owner)return
+}
+if(state==='up')driveShot(dt);separate(dt)
+for(let u of players)footwork(u,dt)
+if(queueShot>now&&players[queuedFor]===owner&&state==='play'&&!side&&!owner.fake&&!owner.stun&&!owner.j){queueShot=0;shoot(owner);return}
+
+if(state==='up'&&t>=shot.len*(side&&!shot.auto?shot.aim:1))release()
+else if(state==='pass'){
+let {from,to,len}=pass,r=min(1,t/len);ball={x:mix(pass.origin.x,to.x+to.hand*21,r),y:mix(pass.origin.y,to.y,r),z:mix(pass.origin.z,46,r)+sin(PI*r)*43}
+let v=enemy(from).find(v=>!v.stun&&D(v,ball)<29&&ball.z<58+(heightCM(v)-197)*.3+jump(v)&&(v.guard||v.j))
+if(r>.15&&r<.88&&v){stats[v.s].stl++;v.stl++;take(v);say('STEAL')}else if(r===1)take(to)
+}else if(state==='flight'){flight(dt)
+
+}else if(state==='loose'){
+if(!remaining){dead(1-side,'BUZZER');return}
+ball.x+=ball.vx*dt;ball.y+=ball.vy*dt
+if(ball.x<0||ball.x>1200||ball.y<0||ball.y>520){dead(shot.block?side:1-side,'OUT');return}
+ball.z+=ball.vz*dt;ball.vz-=910*dt
+if(ball.z<9){ball.z=9;ball.vx*=.61;ball.vy*=.61
+ if(ball.vz< -28){ball.vz*=-.56;fx(145)}else ball.vz=0
+}
+let reach=boardReach;let a=players.filter(u=>D(u,ball)<45+reach(u)&&ball.z<62+reach(u)+jump(u)&&ball.vz<80)
+if(a.length){let v=a.sort((a,b)=>boardCost(a)-boardCost(b))[0];let blocked=shot.block,offensive=v.s===side&&shot.rims>0
+ if(!blocked){stats[v.s].reb++;v.reb++}
+ if(offensive)clock=14
+ take(v);say(blocked?tr('블락 후 공 확보','RECOVERY'):offensive?'REBOUND +14':'REBOUND',.82)}
+}}
+const scale=()=>mode===1?1.09:camZoom,X=(x,y)=>400+(x-cam)*scale()+(y-260)*.095,Y=y=>151+y*.513
+const grain=document.createElement('canvas');grain.width=1200;grain.height=520
+{let c=grain.getContext('2d');for(let i=0;i<8500;i++){c.fillStyle=rand()<.58?'#071a3815':'#fff2ca18';c.fillRect(~~(rand()*1200),~~(rand()*520),1+~~(rand()*5),1+~~(rand()*2))}
+for(let i=0;i<22;i++){c.strokeStyle='#ffebc822';c.beginPath();c.ellipse(rand()*1200,rand()*520,10+rand()*20,7+rand()*18,rand()*3,0,1.1);c.stroke()}}
+function court(){
+g.drawImage(layer,-round(90+(cam-600)*.17),0);shadeScene()
+for(let i=0;i<56;i++){let x=i*16-30-round((cam-600)*.28)%16,y=143+round(sin(now*(3.1+i%5*.78)+i*34)*(now-netAt<cheer?7+i%4:1+i%3)),f=[orange,paper,'#9363df',mint,'#ffba47','#475180'][i%6],s=['#bb6645','#ffd095','#924a35'][i%3];R(x-6,y-12,13,13,ink);R(x-5,y-11,11,9,f);R(x-5,y-21,11,11,ink);R(x-4,y-18,9,7,s);R(x-2,y-16,2,2,ink);R(x+3,y-16,2,2,ink);if(i%3)R(x-5,y-21,13,3,f);if(i%2||now-netAt<cheer){let clap=round(sin(now*(i%3+5)+i)*3);R(x-8,y-17-clap,3,9+clap,s);R(x+7,y-19+clap,3,11-clap,s)}}
+R(0,134,800,16,ink)
+for(let i=-1;i<7;i++){let x=i*149-round(cam*.44)%149;T(i%2?'★  SUNSET  ★':'RIM  CITY   ///',x,146,11,i%2?gold:mint)}
+R(0,150,800,300,'#192c47')
+g.save();g.transform(scale(),0,.095,.513,X(0,0),151)
+R(0,0,1200,520,grad(0,520,['#316381','#244361']))
+for(let i=0;i<2;i++){
+g.save();if(!i){g.translate(1200,0);g.scale(-1,1)}
+let a=Math.asin(232/295),b=70+295*cos(a)
+g.beginPath();g.moveTo(0,28);g.lineTo(b,28);g.arc(70,260,295,-a,a);g.lineTo(0,492);g.fillStyle='#247d88';g.fill();g.strokeStyle=paper;g.lineWidth=3;g.stroke()
+R(0,151,263,218,'#da5943');E(263,260,87,87,paper,3);R(0,153,261,214,'#e76548')
+g.strokeRect(0,151,263,218);g.beginPath();g.arc(70,260,69,-PI/2,PI/2);g.stroke()
+for(let j=0;j<4;j++)for(let y of [139,369])R(55+j*49,y,5,12,paper)
+g.restore()}
+g.drawImage(grain,0,0);R(0,0,1200,520,grad(0,520,['#ffb06a1c','#ffd1a100','#07153426']))
+g.strokeStyle=paper;g.lineWidth=4;g.strokeRect(0,0,1200,520);L(600,0,600,520,paper,3)
+E(600,260,91,91,ink);E(600,260,89,89,paper,3);E(600,260,79,79,orange,3)
+g.save();g.translate(600,260);g.rotate(-.26);T('RIM',0,-2,46,paper);T('CITY',0,36,43,orange);g.restore()
+for(let x of [446,754]){g.save();g.translate(x,260);g.rotate(-PI/2);T('SUNSET  •  PARK',0,0,24,'#b3deda77');g.restore()}
+g.restore()
+R(0,424,800,26,ink)
+for(let i=0;i<800;i+=17)R(i,418,12,2,'#ef8062')
+}
+function basket(s,front){
+let h=hoop(s),d=dir(s),x=X(h.x,h.y),y=Y(h.y)-109,b=x+d*48
+if(!front){E(b,y+109,21,6,'#11162c88');R(b-6,y-8,12,117,ink);R(b-4,y,3,105,'#52608b');R(b-9,y+61,18,48,ink);R(b-7,y+62,13,44,'#28375b');R(b-6,y+63,2,41,'#556788');for(let i=0;i<3;i++)L(b-5,y+75+i*6,b+5,y+70+i*6,orange,2);L(x+d*25,y-10,b,y-10,ink,10)
+g.save();g.translate(x+d*29,y-16);g.transform(1,0,.19,1,0,0);R(-7,-39,14,77,ink);R(-5,-37,10,73,'#c4f3ff');R(-4,-33,6,65,'#628cb2');R(-4,-14,6,28,paper);R(-3,-11,4,21,'#5387ac');R(-3,-30,2,11,'#d3f4ff');g.restore()}
+let stretch=netSide===s&&now>=netAt&&now-netAt<.53?sin((now-netAt)*21)*10*Math.exp(-(now-netAt)*4):0;for(let j=-14;j<=14;j+=5){L(x+j,y,x+j*.6,y+18+stretch,paper);L(x+j,y,x-j*.4,y+18+stretch,'#ffffffaa')}
+E(x,y+18+stretch,9,2,paper,1);let wag=netSide===s&&impactKind==='DUNK'&&now>=impact&&now-impact<.4?sin((now-impact)*45)*4*Math.exp(-(now-impact)*6):0
+E(x,y+wag,16,5,ink,5);E(x,y+wag,16,5,'#ff5324',3)
+}
+// Court-scale uniforms based on the three supplied reference photos.
+const threads=[
+ {main:'#2443a4',deep:'#162969',trim:'#ffd047',skin:'#db9964',low:'#9c5d3e',light:'#ffbe84'},
+ {main:'#d52135',deep:'#8d1129',trim:'#fff9ed',skin:'#85503b',low:'#502a28',light:'#be8059'},
+ {main:'#2054ba',deep:'#173779',trim:'#f6f6ff',skin:'#99523b',low:'#60302b',light:'#c88258'}
+]
+function jersey(u,k){
+ const i=u.id,w='#fff9ed',black='#151328'
+ R(-10,-23,21,24,ink);R(-9,-23,19,23,k.main);R(-10,-21,21,8,k.main)
+ R(-9,-20,3,19,k.deep);R(7,-20,2,17,'#ffffff20')
+ for(let s of [-1,1]){
+  L(s*9,-22,s*10,-14,k.trim,1.5)
+  L(s*8,-22,s*9,-14,i===0?k.main:i===1?black:'#ef3744',.7)
+  L(0,-19,s*5,-23,k.trim,2)
+  L(0,-20,s*5,-24,k.low,2)
+  R(s*8,-12,1,11,i===1?black:w)
+  if(i===2)for(let y of [-11,-7,-3])R(s*8,y,1,1,k.deep)
+ }
+ R(-8,-1,17,2,k.deep);R(-4,-23,9,2,k.low)
+ g.save();g.scale(u.f,1)
+ if(i===0){
+  E(0,-10,7.5,7.5,k.trim,.95)
+  L(-4,-11,-4,-5,k.trim,1);L(-2,-12,-2,-5,k.trim,.8)
+  L(-6,-7,6,-5,k.trim,1);L(-4,-11,6,-5,k.trim,.75)
+  T('30',2,-9,6,k.trim)
+ }else{
+  g.font='900 4.7px Arial';g.textAlign='center';g.lineWidth=.85
+  g.strokeStyle=i===1?w:'#e63748';g.fillStyle=i===1?black:w
+  let team=i===1?'BULLS':'PHILA'
+  g.strokeText(team,0,-13);g.fillText(team,0,-13)
+  g.font='900 11px Arial';g.lineWidth=1.35
+  g.strokeText('23',0,-3);g.fillText('23',0,-3)
+ }
+ g.restore()
+}
+function portraitHead(i,k){
+ const dark='#211922',beard=i===0?'#503324':'#211a22'
+ R(-5,-7,10,8,k.low);R(-2,-5,6,6,k.skin)
+ R(-7,-15,15,12,dark);R(-5,-17,11,14,dark);R(-4,-18,9,2,dark)
+ R(-6,-14,13,10,k.skin);R(-5,-16,11,3,k.skin);R(-3,-17,8,2,k.skin)
+ R(-4,-9,11,7,k.skin);R(-6,-13,3,10,k.low);R(-4,-5,3,3,k.low)
+ R(-8,-10,3,5,k.low);R(-8,-9,2,2,k.light);R(6,-9,3,3,k.skin)
+ R(-1,-16,5,1,k.light);R(4,-15,2,2,k.light)
+ if(i===0){
+  R(-7,-16,14,4,beard);R(-6,-18,12,3,dark);R(-4,-19,9,2,dark)
+  for(let j=0;j<6;j++)R(-5+2*j,-18+j%2,1,1,'#78513a')
+  R(-7,-14,4,5,'#78513a');R(-6,-13,3,2,beard)
+ }else if(i===2){
+  R(-7,-15,4,5,'#392428');R(-6,-17,4,3,'#302329');R(-3,-18,8,1,'#291d24')
+  R(4,-17,2,1,'#392428')
+ }else{R(-3,-16,3,2,'#ffffff32');R(0,-17,2,1,'#ffffff70')}
+ R(-1,-11,5,1,dark);R(2,-10,3,1,dark);R(1,-9,4,2,'#fff1d6');R(3,-9,2,2,dark)
+ R(6,-11,2,1,dark);R(6,-9,1,1,dark);R(5,-7,3,1,k.low);R(1,-7,2,1,k.light)
+ if(i!==1){
+  R(-5,-8,2,5,beard);R(-4,-6,4,4,beard);R(-2,-5,10,4,beard)
+  R(0,-2,7,i===2?4:2,beard);R(1,-6,6,1,dark)
+  if(i===2){R(-5,-5,4,5,dark);R(-2,-2,9,3,dark);R(0,1,5,2,dark);R(-2,-3,3,1,'#453038')}
+ }else{R(1,-6,6,1,dark);R(-2,-2,8,1,k.low)}
+ R(2,-4,4,1,i===0?'#f4caac':i===1?dark:'#cb8564')
+}
+function lineup(){
+ const target=$('teamArt')
+ if(!target||!target.getContext)return
+ const old=g
+ try{
+ g=target.getContext('2d');g.scale(2,2);g.imageSmoothingEnabled=false
+ for(let i=0;i<3;i++){
+  let x=i*200+100,k=threads[i]
+  R(x-98,0,196,168,grad(0,168,[k.deep,'#101a2d']));R(x-98,0,196,3,k.trim)
+  T('#'+nums[i],x-84,23,15,k.trim,'left');T(pos[i],x+83,23,12,paper,'right')
+  let u={s:0,id:i,x:cam,y:260,j:0,f:1,turn:1,brake:0,land:0,pace:0,step:0,brace:0,lift:0,lean:0,e:1}
+  g.save();g.translate(x,139);g.scale(1.5,1.5);g.translate(-400,-Y(260));sprite(u);g.restore()
+  T(names[i],x,160,14,'white','center','Arial')
+ }
+ }finally{g=old}
+}
+function sprite(u){
+let x=X(u.x,u.y),y=Y(u.y),z=jump(u),f=colors[u.s?opp:0],id=bodyType(u.id),skin=['#bb6442','#e39160','#9b5136','#c8794a','#784333'][(id+u.s*2)%5],shade=['#77352b','#ac5239','#692e27','#90402c','#51252a'][(id+u.s*2)%5],hair='#21192a',size=(mode===1?1.13:.93)*(1.04+(heightCM(u)-197)*.0055)*(.952+.096*u.y/520),selected=u===ctrl
+let avatar=!u.s&&uniforms[u.id-8]
+if(avatar){f=avatar.main;skin=avatar.skin;shade=avatar.low}
+let kit=!u.s&&threads[u.id]
+if(kit){skin=kit.skin;shade=kit.low;f=kit.main}
+let a=u.pace,air=cl(z/45,0,1),stride=sin(u.step)*a*(1-air),bob=-5*sin(PI*u.land/.19)-4*sin(PI*u.brake/.24)-(u===owner&&state==="up"&&t<.075?6*sin(PI*t/.075):0)+abs(cos(u.step))*a*2.7+sin(now*3.5+id)*.75-6*u.brace-3*abs(u.lean),tilt=(u.bump||0)*u.f*7+u.lean*u.f*6.1+min(1,a)*1.6,hip=-34-bob,shoulder=hip-22
+let arm=u.lift,carry=u===owner&&state!=='check'&&!ball&&state!=='up',shotPose=u===owner&&state==='up'
+let shadeDir=(x-610)*.044
+L(x,y,x+shadeDir,y+8,'#0a143237',10);L(x+shadeDir,y+8,x+shadeDir*1.6,y+12,'#0a143231',14)
+E(x-8,y+1,31-z*.13,6,"#0a123935");E(x,y,23,5,'#0a12396b');if(selected){E(x,y,26,8,ink,4);E(x,y,26,8,mint,2.5)}else if(!u.s&&live())E(x,y,16,4,'#59edceaa',1.4)
+g.save();g.translate(x,y-z);g.scale(frameWidth(u)*size*u.f*(.69+.31*abs(u.turn)),size);g.lineCap='round';g.lineJoin='round'
+function limb(p,q,r,w,color,accent){for(let j of [2.6,0]){L(...p,...q,j?ink:color,w+j);L(...q,...r,j?ink:accent,w-1+j)}}
+for(let side of [-1,1]){
+let k=side*stride,l=side*5+14*k*(1-u.brace*.71)+side*u.brace*5,lift=max(0,side*cos(u.step))*a*11+air*(side===1?16:7),foot=[l,-4-lift],knee=[side*5+6*k+5+air*7,hip*.52-lift*.42],thigh=[side*4,hip]
+let cycle=u.feet
+if(cycle&&air<1){
+ let shoe=cycle.shoes[side*u.f>0?1:0],m=1-air
+ let dx=(X(shoe.x,shoe.y)-X(u.x,u.y))*u.f/(size*frameWidth(u)*(.69+.31*abs(u.turn))),dy=(shoe.y-u.y)*.513/size
+ foot[0]=mix(foot[0],cl(dx,-29,29),m);foot[1]=mix(foot[1],cl(dy,-14,13)-4-shoe.lift,m)
+ knee[0]=mix(knee[0],side*3+4+dx*.5+shoe.lift*.48+u.brace*3,m);knee[1]=mix(knee[1],(hip+foot[1])*.5,m)
+}
+if(shotPose&&shot.type==='DUNK'&&air){knee[0]+=air*(id===1?9:3);foot[0]-=air*(id===2?9:5)}
+if(shotPose&&shot.auto&&air>.1&&side===(shot.foot.y>260?-1:1)){foot[1]-=air*7;knee[0]+=air*6}
+
+limb(thigh,knee,foot,8,side<0?shade:skin,side<0||id===2?ink:shade)
+if(avatar){
+ const i=avatar.i
+ if(i===17){L(...thigh,...knee,'#eee8e5',8);L(...knee,...foot,'#fff8ed',7)}
+ else if(i===4||i===11||i===2)L(...knee,...foot,i===2?'#f8f7f4':'#121423',7)
+ else L(...knee,...foot,side<0?shade:skin,7)
+ if(i===11)L(...knee,mix(knee[0],foot[0],.3),mix(knee[1],foot[1],.3),ink,9)
+}
+if(kit&&id===0){L(...knee,...foot,'#ebeaf3',7);L(...thigh,...knee,'#fffdf4',8)}
+if(kit&&id===1&&side*u.f<0){L(...knee,mix(knee[0],foot[0],.54),mix(knee[1],foot[1],.54),ink,8);L(...knee,knee[0],knee[1]+1,f,8)}
+L(...foot,mix(foot[0],knee[0],.42),mix(foot[1],knee[1],.42),paper,6)
+let hem=[mix(thigh[0],knee[0],.54),mix(hip,knee[1],.54)]
+L(...thigh,...hem,ink,12);L(...thigh,...hem,side<0?'#23243b':'#32344b',10);L(thigh[0]-3,hip,hem[0]-3,hem[1],f,2)
+if(avatar){
+ const edge=side*4
+ L(...thigh,...hem,side<0?avatar.deep:f,10)
+ L(thigh[0]+edge,hip,hem[0]+edge,hem[1],avatar.trim,2)
+ L(hem[0]-4,hem[1]+2,hem[0]+4,hem[1]+2,avatar.trim,1.8)
+ L(hem[0]-4,hem[1]+4,hem[0]+4,hem[1]+4,[2,5,7,8,10,11].includes(avatar.i)?ink:paper,1)
+}
+if(kit){
+ L(...thigh,...hem,side<0?kit.deep:f,10)
+ let edge=side*4
+ L(thigh[0]+edge,hip,hem[0]+edge,hem[1],'#fff',1.6)
+ L(hem[0]-4,hem[1]+3,hem[0]+4,hem[1]+3,kit.trim,1.6)
+ if(id===1)L(hem[0]-4,hem[1]+1,hem[0]+4,hem[1]+1,ink,1)
+ if(id===0)L(hem[0]-side*3,hem[1]+3,hem[0]+edge,hem[1]-3,kit.trim,1.5)
+}
+g.save();g.translate(...foot);g.rotate(side*cos(u.step)*a*.27);R(-5,-2,11,6,ink);R(3,0,7,4,ink);R(-4,-2,8,4,kit||avatar?paper:f);R(-4,2,13,2,paper);R(5,2,4,1,avatar?avatar.trim:f);R(-4,-2,3,2,shade);R(0,0,5,1,ink);g.restore()
+}
+function drawArm(side){
+let p=[tilt+side*10,shoulder+1],q=[p[0]+side*5-stride*side*7,shoulder+10],r=[p[0]+side*4-stride*side*12+4,shoulder+20-abs(stride)*6]
+if(carry&&side===1){let b=dribble(u);r=[(b.x-u.x)*scale()*u.f/size,-max(31,(b.z+8)/size)];q=[p[0]+2,mix(p[1],r[1],.49)+3]}
+if(arm>.001){let dx=shotPose?12:side*(17+u.brace*8);q=[mix(q[0],dx,.92*arm),mix(q[1],shoulder-11+u.brace*7,arm)];r=[mix(r[0],dx+side*3,arm),mix(r[1],shoulder-25+u.brace*13,arm)]}
+if(u.poster){
+ if(id===0&&side===1){q=[17,shoulder+9];r=[avatar?22:25,shoulder+(avatar?8:3)]}
+ if(u.id===25){q=[side*15,shoulder+11];r=[side*16,shoulder+23]}
+ if(u.id===24){q=[side*17,shoulder+11];r=[side*10,shoulder+21]}
+ if(u.id===20){q=[side*19,shoulder+10];r=side>0?[14,shoulder-3]:[-23,shoulder+16]}
+ if(u.id===21&&side===1){q=[20,shoulder-6];r=[18,shoulder-19]}
+ if(avatar&&avatar.i===0){q=[side*18,shoulder+12];r=[side*13,shoulder+19]}
+ if(id===2){q=[side*21,shoulder+10];r=[side*12,shoulder+21]}
+ if(id===1&&side<0){q=[-18,shoulder+6];r=[-24,shoulder+14]}
+}
+if(u.swipe&&side===1){let a=sin(PI*u.swipe/.28);r=[mix(16,u.reach||25,a),mix(shoulder+14,-(u.reachZ||32),a)];q=[15+a*6,shoulder+4]}
+if(shotPose&&shot.auto&&side<0){q=[-14,shoulder+7];r=[-21,shoulder+10]}
+if((shotPose&&(side>0||!shot.auto))||(carry&&side>0)){
+ let b=ballInHand(u),sx=frameWidth(u)*size*(.69+.31*abs(u.turn))
+ let px=(b.x-u.x)*scale()*u.f/sx,py=-(b.z-z)/size
+ let k=shotPose?cl(t/.16,0,1):0
+ r=[px-2-(side<0?6:0),mix(min(-27,py-7),py+5,k)]
+ let rise=shotPose?cl(t/shot.len,0,1):0
+ q=[mix(p[0],r[0],.5)-4+rise*6,mix(p[1],r[1],.5)+5-rise*4]
+ if(shotPose&&!shot.auto&&side<0&&rise>.58){r[0]-=12*(rise-.58)*3;r[1]+=15*(rise-.58)*3}
+}
+if(u.follow&&side>0&&shot?.type==="DUNK"&&u===owner&&!shot.block){let h=hoop(u.s);r=[cl((h.x-u.x)*scale()*u.f/size,7,23),cl((Y(h.y)-109-y+z)/size,-84,-56)];q=[14,r[1]+10]}else if(u.follow&&side>0){r=[21,-75+6*(1-u.follow/.38)];q=[14,-68]}
+if(state==='check'&&(inbound||mode===1)&&(u===owner||u===(mode===1?check:players[side*mode+1]))){let b=restartBall();if(D(u,b)<70){r=[cl((b.x-u.x)*u.f*scale()/size,-22,22),-b.z/size+side*3];q=[p[0]+4,shoulder+13]}}
+if(state==='pass'&&u===owner){let k=cl(t/.13,0,1);q=[p[0]+9,shoulder+5];r=[13+13*k,shoulder+6-4*k]}
+limb(p,q,r,avatar?avatar.width:kit?[6,7,8][id]:7,side<0?shade:skin,avatar?skin:kit?skin:(side<0&&id!==1)||id===2?'#20223b':skin)
+L(...p,mix(p[0],q[0],.5),mix(p[1],q[1],.5),side<0?shade:'#f6ae7555',3)
+if(avatar)photoArm(u,avatar,side,p,q,r);else L(mix(q[0],r[0],.72),mix(q[1],r[1],.72),mix(q[0],r[0],.82),mix(q[1],r[1],.82),paper,6)
+if(kit){
+ let right=side*u.f<0
+ if(id===2&&right){L(mix(p[0],q[0],.35),mix(p[1],q[1],.35),...q,'#fff',8);L(...q,...r,'#e6e8f6',7);L(...q,...r,'white',4)}
+ if(id===2&&!right){L(...p,...q,'#502f2b99',3);R(p[0]-2,p[1],3,2,shade);R(q[0],q[1]-2,2,3,shade)}
+ if(id===1&&!right)L(mix(p[0],q[0],.59),mix(p[1],q[1],.59),mix(p[0],q[0],.77),mix(p[1],q[1],.77),f,8)
+ if(id===0)L(mix(q[0],r[0],.72),mix(q[1],r[1],.72),mix(q[0],r[0],.83),mix(q[1],r[1],.83),right?skin:f,6)
+}
+if(u.poster&&id===0&&side===1){
+ let bx=r[0]+1,by=r[1]-9
+ E(bx,by,11,11,ink);E(bx,by,9.5,9.5,'#f27529')
+ E(bx,by,4,9,ink,1);L(bx-9,by,bx+9,by,ink,1.2);L(bx,by-9,bx,by+9,ink,1.2);R(bx-6,by-6,4,2,'#ffce76')
+}
+R(r[0]-3,r[1]-2,7,6,shade);R(r[0]-2,r[1]-2,6,4,skin)
+}
+drawArm(-1)
+g.save();g.translate(sin(u.step)*u.pace*1.35,hip);g.rotate(.038*cos(u.step)*u.pace);g.transform(1,0,-tilt/22,1,0,0)
+if(avatar)photoJersey(u,avatar);else if(kit)jersey(u,kit);else{R(-10,-22,21,24,ink);R(-11,-22,23,11,ink);R(-9,-23,19,22,f);R(-10,-20,21,8,f);R(-9,-19,4,18,'#20122d66');R(7,-17,2,12,'#ffffff33');R(-3,-5,7,1,'#231d3833');R(-8,-16,1,14,paper);R(-8,-2,17,2,ink);R(-8,-4,17,1,paper);R(4,-3,2,1,ink);R(7,-18,2,14,'#11193866');R(-6,-17,2,11,'#ffeec546');R(0,-6,6,1,'#19213b3a')
+R(-4,-24,10,4,ink);R(-3,-24,8,3,shade);R(-1,-21,5,2,ink);R(6,-21,3,2,paper)
+g.save();g.scale(u.f,1);T(u.s?[4,17,21,32,50][id]:nums[u.id],0,-6,11,ink);g.restore()
+}
+g.translate(1+2*(u.twist||0),-23);g.transform(1,0,tilt/22,1,0,0)
+if(avatar)photoHead(u,avatar);else if(kit)portraitHead(id,kit);else{R(-5,-6,9,7,shade);R(0,-5,4,5,skin);R(-7,-17,15,14,ink);R(-4,-10,12,9,ink);R(-6,-14,13,10,skin);R(-3,-9,10,7,skin);R(6,-10,3,4,skin);R(-6,-12,4,8,shade);R(-7,-9,3,4,skin)
+R(-7,-17,15,5,hair);R(-7,-15,4,6,hair);R(-5,-19,11,3,hair)
+if(id===4){R(-7,-16,15,3,f);R(-6,-15,12,1,paper)}
+if(id===3){for(let k=0;k<4;k++)R(-6+k*3,-20+(k%2),2,6,hair)}
+if(u.s&&id===0){R(-5,-21,9,4,hair);R(-4,-19,8,1,f)}
+if(id===1){for(let i=0;i<5;i++)R(-7+i*3,-19-i%2*2,3,6,'#e1a450');R(-7,-14,15,2,f)}
+if((id===2&&u.id!==7)||u.s&&id!==0&&id!==3){R(-6,-7,3,4,hair);R(-4,-5,12,4,hair);R(-2,-3,8,3,hair);R(3,-5,4,1,shade)}
+if(u.id===7){R(-7,-17,15,4,'#422344');R(-6,-19,11,3,'#613b59');R(-6,-14,14,2,paper)}
+if(!id&&!u.s){R(-7,-15,15,3,f);R(-6,-15,8,1,paper)}
+R(1,-10,5,2,paper);R(4,-10,2,2,ink);R(-1,-12,4,2,hair);R(2,-11,5,1,hair);R(3,-6,4,1,ink);R(-5,-4,2,2,gold);R(-6,-13,2,4,'#13172866');R(1,-8,3,1,'#ffc48788')
+}g.restore();drawArm(1);g.restore()
+if((selected||u===owner)&&!shotPose){let h=max(73,y-z-80*size);let w=max(46,u.name.length*7+10),tx=cl(x,w/2,800-w/2);R(tx-w/2,h-17,w,14,ink);T(u.name,tx,h-6,11,selected?mint:avatar?paper:f,"center","Arial");if(selected){R(x-4,h-3,8,2,mint);R(x-2,h-1,4,2,mint)}}
+}
+function shotMeter(){
+if(state==='up'&&!side&&!shot.auto){let x=X(owner.x,owner.y),y=Y(owner.y);let q=cl(x+(x>750?-43:34),8,781),b=max(61,y-108),w=shot.window*144;R(q-2,b-2,13,76,ink);R(q,b,9,72,'#47526d');R(q,b+72-t/shot.len*72,9,t/shot.len*72,gold);R(q,b+72*(1-(shot.center??.75))-w/2,9,w,'#3eff7a');R(q-3,b+71-t/shot.len*72,15,3,'white');R(q+10,b+72*(1-(shot.center??.75))-1,4,2,mint)}
+}
+// Palette and garment details follow the supplied photos in roster order.
+const uniforms=[
+ ['THUNDER','#2867ec','#183e9a','#ff952a','#fff5df','#ebae86','#b57257','#633f32',1,6.6],
+ ['CLEVELAND','#a31434','#630f2a','#ffcd53','#ffd465','#df986c','#9b503d','#241c22',3,6.4],
+ ['ATLANTA','#fffaf0','#c5cedd','#e62533','#c9142d','#ffbe8a','#c47c56','#56352a',0,6.4],
+ ['PHILA','#155bcb','#10368b','#ec344c','#fffaf0','#98593c','#5b3329','#201c24',4,8.6],
+ ['Kings','#272536','#100f1c','#9661df','#ffffff','#e5a478','#a75d42','#38221f',1,6.9],
+ ['NUGGETS','#fff9ed','#d0c5c2','#16233e','#a92627','#af6847','#713b2f','#221921',1,7.3],
+ ['PORTLAND','#232331','#101220','#fc3c3e','#fff9ed','#98543d','#562e28','#211a23',1,7.2],
+ ['HEAT','#fffef9','#ced1de','#ab092d','#cc1339','#d48c62','#8e5235','#211c26',1,7],
+ ['Clippers','#fff4e7','#e2c9be','#ba203e','#942239','#d89158','#8c5030','#92512c',0,8.3],
+ ['MAVS','#182443','#0a1129','#f9f8ff','#ffffff','#a66144','#5b332b','#1e1921',4,6.6],
+ ['BULLS','#fff9ed','#c8c4ce','#ce1733','#d81832','#9f593d','#603129','#ffde81',0,7.4],
+ ['BULLS','#db1632','#890e28','#fffaf2','#10111c','#c37a50','#84462e','#201a23',0,7.2],
+ ['LAKERS','#ffc024','#cf7b15','#492583','#fffafa','#814338','#472329','#211925',0,9.8],
+ ['SPURS','#fffef8','#c4ced7','#20212d','#141526','#ce8659','#90482f','#241c21',0,6.3],
+ ['LAKERS','#202032','#0c0b19','#68379a','#ffcf46','#efbb97','#b77558','#46312c',1,7.8],
+ ['THUNDER','#268bff','#164ebf','#ff9029','#fffafa','#965037','#582d28','#1c1924',0,6.6],
+ ['BOSTON','#087349','#034529','#fff6df','#fff6df','#de966b','#934c34','#201a20',3,7.6],
+ ['Rip City Remix','#ee3127','#ae191d','#fff4dc','#fff8e1','#f2b58e','#bd7558','#211e23',0,6.8]
+].map(([team,main,deep,trim,print,skin,low,hair,beard,width],i)=>({team,main,deep,trim,print,skin,low,hair,beard,width,i}))
+function photoHead(u,k){
+ const {i,skin,low,hair,beard}=k,dark='#211922',high='#ffdeaf70'
+ R(-5,-8,10,9,low);R(-2,-5,6,6,skin)
+ if(i===6){
+  for(let n=0;n<5;n++){
+   let x=-7-n,y=-15+n*2,end=1+(n%3)*3
+   L(x,y,x-2,end,dark,2.6);L(x,y,x-1,end-2,'#443039',.8)
+  }
+ }
+ R(-7,-15,15,12,dark);R(-5,-17,11,15,dark);R(-4,-18,9,2,dark)
+ R(-6,-14,13,11,skin);R(-5,-16,11,3,skin);R(-4,-17,9,2,skin)
+ R(-5,-9,12,7,skin);R(-6,-13,3,10,low);R(-5,-5,4,3,low)
+ R(6,-9,3,3,skin);R(5,-7,3,1,low);R(6,-9,1,1,high)
+ R(-3,-16,7,2,high);R(3,-14,3,1,high)
+ if(i!==0&&i!==12){
+  R(-7,-16,14,3,hair);R(-5,-18,10,3,hair);R(-7,-14,3,5,hair)
+  R(-3,-17,7,1,'#ffffff24')
+ }
+ switch(i){
+ case 17:
+  // Low side part with a soft fringe.
+  R(-7,-16,14,3,hair);R(-6,-17,12,3,hair);R(-7,-13,3,4,hair)
+  R(-5,-17,6,1,'#494143');R(-6,-16,4,1,'#393337')
+  R(-5,-14,5,2,hair);R(-4,-12,2,1,hair);R(2,-14,4,1,hair)
+  R(5,-14,2,2,hair);R(2,-16,3,1,'#423d3c');break
+ case 15:
+  for(let j=0;j<4;j++)L(-7+j*3,-15,-5+j*3,-18,'#554043',1)
+  R(-8,-14,16,3,'#fffcf6');R(-8,-12,4,1,'#c8cfe6')
+  R(-8,-11,2,4,hair);R(-9,-8,2,4,hair);R(2,-2,4,1,dark);break
+ case 16:
+  for(let j=0;j<6;j++){let x=-7+j*2;R(x,-19-j%2,3,4,hair);R(x,-18-j%2,2,1,'#46302a')}
+  R(-7,-14,3,4,low);R(-6,-15,3,2,hair);break
+ case 12:
+  R(-6,-6,3,4,low);R(-4,-17,6,1,'#cf8b64');R(-3,-16,4,1,'#f3bb8d')
+  R(-1,-3,7,2,dark);R(0,-6,6,1,dark);break
+ case 13:
+  for(let j=0;j<7;j++){let x=-7+2*j,y=-20+(j%3===0?1:0);R(x,y,3,5,hair);R(x,y+1,2,1,'#523934')}
+  R(-6,-14,3,3,low);R(2,-2,3,2,dark);break
+ case 14:
+  for(let j=0;j<6;j++){let x=-7+j*2;L(x,-16,x+2,-19-j%3,hair,2.7);L(x,-16,x+1,-18-j%3,'#886450',1)}
+  R(3,-17,4,4,hair);R(-6,-14,2,4,'#956a51');break
+ case 0:
+  R(-3,-17,5,1,'#ffebca');R(-8,-15,16,4,'#ceced7');R(-8,-15,16,3,'#fffef5');R(-8,-14,4,2,'#e8e4db');break
+ case 1:
+  R(-9,-16,6,11,hair);R(-8,-12,3,11,hair);R(-7,-19,14,5,hair)
+  for(let j=0;j<6;j++){let x=-7+j*2;R(x,-20+j%2,3,4,hair);R(x,-19+j%2,2,1,'#634234');R(x+1,-16,1,j%2?4:2,hair)}
+  R(6,-18,2,5,hair);break
+ case 2:
+  R(-8,-17,6,8,hair);R(-7,-19,14,5,hair);R(-4,-20,9,3,hair)
+  for(let j=0;j<5;j++){let x=-8+j*3;L(x,-16,x+(j<2?-1:2),-18-j%3,hair,3);L(x,-16,x+(j<2?-1:2),-18-j%3,'#ab7951',1)}
+  R(-2,-17,6,1,'#d39a68');break
+ case 3:case 9:
+  R(-5,-19,10,2,hair);for(let j=0;j<6;j++)R(-6+j*2,-17+j%2,1,1,'#554042')
+  if(i===3)R(-7,-14,3,4,'#473339');break
+ case 4:case 7:case 11:
+  R(-7,-14,3,4,low);R(-6,-15,3,3,hair)
+  if(i===11){R(-4,-14,9,1,skin);R(-6,-16,12,1,'#49302b')}
+  if(i===4)R(-7,-13,3,1,'#f6c18e');break
+ case 5:case 6:
+  R(-7,-17,13,3,dark);for(let j=0;j<5;j++)L(-6+j*3,-15,-7+j*3,-17-(j%2),j%2?'#503337':dark,1)
+  if(i===5){R(-9,-13,3,8,dark);R(-10,-7,2,4,dark)}
+  else {R(-8,-16,16,5,'#151728');R(-6,-16,10,1,'#393844');R(3,-14,3,1,'#7a7686')}
+  break
+ case 8:
+  for(let j=0;j<5;j++){R(-7+j*3,-18-(j%2)*2,3,5,hair);R(-6+j*3,-18-j%2,2,2,'#cf8847')}
+  R(-6,-14,2,3,'#b56734');break
+ case 10:
+  R(-7,-15,3,6,'#d4a754');R(-5,-18,10,2,'#ffe59b')
+  for(let j=0;j<6;j++)R(-6+j*2,-16+j%2,1,1,'#fffaac')
+  break
+ }
+ R(-8,-10,3,5,low);R(-8,-9,2,2,skin);R(-4,-9,1,3,low)
+ R(-1,-11,4,1,dark);R(2,-10,3,1,dark);R(1,-9,4,2,'#fff5db');R(3,-9,2,2,dark)
+ R(6,-11,2,1,dark);R(6,-9,1,1,dark);R(0,-7,3,1,high)
+ if(beard){
+  const b=beard>1?hair:i===0?'#765140':'#513534'
+  R(-5,-7,2,4,b);R(-4,-5,3,3,b);R(-2,-3,8,2,b)
+  if(beard>1){R(-4,-6,4,5,b);R(-2,-5,10,5,b);R(-1,-1,7,beard-1,b);R(-3,-4,2,1,'#614132');R(0,-6,7,2,b)}
+  if(i===5){R(-4,-6,4,3,skin);R(-3,-3,5,2,skin);R(2,-3,3,2,dark)}
+ }
+ R(1,-5,6,1,dark);R(2,-4,4,1,beard>1?'#a96653':low)
+ if(i===11||i===5||i===6)R(1,-6,5,1,'#40252a')
+ if(i===10)R(-7,-6,1,2,'#ffe079')
+}
+function photoJersey(u,k){
+ const {i,main,deep,trim,print,team}=k,w='#fff9ec'
+ R(-11,-23,23,15,ink);R(-10,-13,21,15,ink)
+ R(-10,-22,21,13,main);R(-9,-12,19,13,main)
+ R(-9,-19,3,19,deep);R(-6,-6,2,6,deep);R(7,-18,2,15,'#ffffff23')
+ for(const s of [-1,1]){
+  L(s*9,-22,s*10,-14,trim,1.8)
+  L(s*8,-22,s*9,-14,[2,5,7].includes(i)?'#ffbf38':w,.68)
+  L(0,-19,s*5,-23,trim,2)
+  L(0,-20,s*5,-24,k.low,2)
+  R(s*8,-13,2,13,trim);R(s*8,-11,1,10,i===7?'#ffb933':i===11?ink:w)
+ }
+ R(-8,-1,17,2,deep)
+ g.save();g.scale(u.f,1)
+ if(i===6){L(-9,-10,4,-1,w,3);L(-9,-13,7,-2,trim,3)}
+ if(i===3)for(let y=-11;y<0;y+=4)R(8,y,1,2,deep)
+ g.textAlign='center';g.fillStyle=print;g.strokeStyle=i===12?trim:i===11?w:i===2?'#ffce38':i===0||i===3||i===15?'#9e1725':deep
+ g.font=(i===4||i===8||i===12?'italic ':'')+'900 5px Arial';g.lineWidth=.65
+ if(i===17){
+  g.strokeStyle=ink;g.lineWidth=1.4;g.strokeText('Remix',0,-13,17);g.fillText('Remix',0,-13,17)
+ }else{g.strokeText(team,0,-13,17.5);g.fillText(team,0,-13,17.5)}
+ const n=String(nums[u.id]),x=[4,6,7,9].includes(i)?3:0
+ g.font='900 11px Arial';g.lineWidth=1.35
+ if(i===12)g.strokeStyle=trim
+ if(i===14){g.strokeStyle=print;g.fillStyle=trim;g.lineWidth=.95}
+ if(i===5)g.fillStyle=ink
+ g.strokeText(n,x,-3,13);g.fillText(n,x,-3,13)
+ g.restore()
+}
+function photoArm(u,k,side,p,q,r){
+ const right=side*u.f<0,i=k.i,w='#fffaf0',dark='#171828'
+ const between=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t)]
+ if(i===3)L(...p,...between(p,q,.68),w,9)
+ if(i===17&&!right)L(...between(q,r,.06),...between(q,r,.29),dark,7.6)
+ if(i===15&&!right)L(...between(q,r,.72),...between(q,r,.87),w,6.6)
+ if(i===16&&!right){
+  L(...between(p,q,.83),...between(q,r,.08),k.main,8)
+  L(...between(q,r,.74),...between(q,r,.87),w,7)
+  L(...between(q,r,.91),...between(q,r,.96),dark,6.8)
+  L(...between(p,q,.08),...between(p,q,.25),'#52363899',3)
+ }
+ if(i===14&&!right){
+  L(...q,...between(q,r,.78),'#806a68',6)
+  for(let j=1;j<=4;j++){let [x,y]=between(q,r,j*.15);R(x-2+j%2,y,3,1,'#443d49')}
+  L(...between(p,q,.84),...q,dark,8)
+ }
+ if((i===0||i===2||i===13||i===15)&&right||i===4&&!right){
+  const tone=i===4?dark:w
+  L(...between(p,q,i===0?.87:.44),...q,tone,7.3);L(...q,...between(q,r,.88),tone,6.6)
+  L(...q,...between(q,r,.84),i===4?'#373146':'#d8dceb',2)
+ }
+ if(i===1&&right||i===5||i===9||i===10||i===11){
+  for(let j=0;j<4;j++){
+   let a=between(p,q,.11+j*.19)
+   R(a[0]-2+j%2,a[1],3,1,'#281d2b99');R(a[0]+1,a[1]-1,1,3,'#30223988')
+  }
+ }
+ if(i===8||i===9||i===11)L(...between(q,r,.75),...between(q,r,.87),w,6.5)
+}
+// One versioned world snapshot for saves and replay, with references by roster slot.
+let replayTime=0,captured=-1,autoResume=false
+function snapshot(){
+ const id=u=>players.indexOf(u)
+ return {opening,queuedFor,queueShot,bench,pendingSwap,players,ball,cam,camZoom,now,state,t,score,quarter,remaining,side,clock,stats,coach,drive,oldSpots,inbound,trail,elapsed,breakTime,feedback,feedbackUntil,signal,signalEnd,impact,impactKind,netAt,netSide,cheer,after,notice,ttl,helpAt,controlAt,gameSeed,holder:id(owner),focus:id(ctrl),assist:id(helper),def:id(check),shot:shot&&{...shot,u:id(shot.u)},pass:state==='pass'?{...pass,from:id(pass.from),to:id(pass.to)}:null}
+}
+function loadWorld(w){
+ opening=w.opening??0;if(!w.bench){
+  resetBench()
+  const missing=db.order.filter(i=>!w.players.slice(0,3).some(u=>u.id===i))
+  bench.forEach((u,j)=>Object.assign(u,{id:missing[j],name:names[missing[j]],sk:db.skill[missing[j]].slice()}))
+ }else {bench=w.bench;pendingSwap=w.pendingSwap||null}
+ ;({players,ball,cam,camZoom,now,state,t,score,quarter,remaining,side,clock,stats,coach,drive,oldSpots,inbound,trail,elapsed,breakTime,feedback,feedbackUntil,signal,signalEnd,impact,impactKind,netAt,netSide,cheer,after,notice,ttl,helpAt,controlAt,gameSeed}=w)
+ owner=players[w.holder];ctrl=players.slice(0,mode)[w.focus]||near(players.slice(0,mode),owner);queueShot=w.queueShot??0;queuedFor=w.queuedFor??-1;helper=players[w.assist];check=players[w.def]
+ shot=w.shot&&{...w.shot,u:players[w.shot.u]}
+ pass=w.pass&&{...w.pass,from:players[w.pass.from],to:players[w.pass.to]}
+}
+function recordFrame(){
+ if(!live()||paused||now-captured<.032)return
+ captured=now
+ replay.push(structuredClone(snapshot()))
+ if(replay.length>150)replay.shift()
+}
+function endReplay(){replaying=false;K={};joy=[0,0];debt=0}
+function showReplay(){
+ if(replaying)return endReplay()
+ if(!replay.length)return
+ K={};replaying=true;playhead=0;replayTime=replay[0].now
+}
+function replayFrame(dt){
+ while(playhead+1<replay.length&&replay[playhead+1].now<=replayTime)playhead++;let frame=replay[playhead]
+ if(!frame)return endReplay()
+ let prev=snapshot(),wasPaused=paused
+ try{loadWorld(frame);paused=false;draw()
+ R(297,62,206,24,ink);T(tr('REPLAY  0.65×   R 종료','REPLAY  0.65×   R Exit'),400,79,12,gold,'center','system-ui');R(0,422,800*playhead/replay.length,3,mint)
+ }finally{loadWorld(prev);paused=wasPaused}
+ replayTime+=dt*.65;if(replayTime>replay[replay.length-1].now+.034)endReplay()
+}
+function shadeScene(){
+ if(opp===2||opp===5)R(0,0,800,135,opp===2?'#48188250':'#17578160')
+ for(let i=0;i<6;i++){let x=(now*21+183*i)%930-65,y=39+sin(i*17)*17,s=sin(now*4+i)*2;L(x-5,y+s,x,y+2,ink);L(x,y+2,x+5,y+s,ink)}
+ for(let i=0;i<5;i++){let x=(now*49+i*44)%1110-260;R(x,88,43,12,'#252848');R(x,89,42,2,'#d85654');for(let j=0;j<6;j++)R(x+3+j*6,92,4,4,'#ffdc83')}
+ R(0,101,800,2,'#212039')
+for(let i=0;i<4;i++){let cx=(((now*2.1+i*243)%1090)-140);R(cx,21+i*9,79,2,'#ffcf982f');R(cx+20,18+i*9,29,3,'#ffcf9824')}
+}
+function overlay(){
+ if(state==='flight'){
+  for(let i=0;i<trail.length;i+=3){let b=trail[i];E(X(b.x,b.y),screenHeight(b),1+i*.21,1+i*.21,'#ffac6070')}
+ }
+
+ if(state==='play'&&!side&&mode===3){
+  let v=targetPass(ctrl),x=X(v.x,v.y),y=min(411,Y(v.y)+17)
+  if(x<20||x>780){x=cl(x,22,778);T(x<40?'◀ X':'X ▶',x,y,12,mint)}
+  else{
+   let open=lane(ctrl,v)>28,label=(open?'X  ':'X !  ')+v.name.split(' ').pop()
+   let half=max(44,label.length*4+5);x=cl(x,half+3,797-half);R(x-half,y-11,half*2,17,ink);T(label,x,y+2,12,open?mint:gold)
+  }
+ }
+ if(mode===3&&live()&&!paused&&(side||state==='loose'||state==='flight')&&['play','pass','up','loose','flight'].includes(state)){
+  let next=players[(ctrl.i+1)%mode],x=cl(X(next.x,next.y),14,786),y=min(410,Y(next.y)+15)
+  R(x-10,y-10,20,16,ink);T('Q',x,y+2,12,mint)
+ }
+ if(feedbackUntil>now&&state!=='end'){R(242,424,316,25,ink);T(feedback,400,441,11,paper,'center','system-ui')}
+ if(breakTime>0){R(242,155,316,111,ink);T(quarter>4?tr('연장전','OVERTIME'):tr('쿼터  ','QUARTER  ')+quarter,400,187,23,gold);T(score.join('   :   '),400,224,26);T(teams[0]+'    /    '+teams[opp],400,248,14)}
+ if(state==='menu'){
+  R(14,14,189,53,ink);R(14,14,4,53,mint);T('HOME   /   '+teams[0],28,35,13,mint,'left');T('홈  ·  오른쪽 골대 공격',28,55,12,paper,'left','system-ui')
+  R(597,14,189,53,ink);R(782,14,4,53,colors[opp]);T('AWAY   /   '+teams[opp],610,35,13,colors[opp],'left');T('원정  ·  '+styles[opp]+' 중심',610,55,12,paper,'left','system-ui')
+ }
+ if(live()&&state!=='dead'&&!breakTime){
+  const pos=cl(X(ctrl.x,ctrl.y),29,771),ground=Y(ctrl.y)
+  if(ctrl.e<.995||ctrl.cool){
+   R(pos-22,ground+9,44,6,ink)
+   R(pos-21,ground+10,42*ctrl.e,2,ctrl.e<.25?orange:mint)
+   R(pos-21,ground+13,42*cl(1-ctrl.cool/1.28,0,1),1,gold)
+  }
+ }
+}
+$('practice').onclick=()=>{audio();start(1,true,false,selectedOpp,true)}
+$('matchup').onchange=e=>{selectedOpp=+e.target.value;start(mode)}
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.querySelector('main').requestFullscreen()}catch{say('USE BROWSER FULLSCREEN')}}
+$('settings').onclick=()=>{autoResume=live()&&!paused;modal('경기 설정','<p>효과음 크기　<input type=range min=0 max=100 id=volume value="'+round(volume*100)+'"></p><p>화면에 표시되는 민트색 막대는 체력, 노란색 막대는 기술 재사용 대기시간입니다.</p><p>R  ·  최근 장면 다시 보기 / 종료<br>F  ·  슛 페이크<br>Q  ·  수비 선수 순환<br>1 / 2 / 3  ·  수비 선수 직접 선택</p>');$('volume').oninput=e=>{volume=+e.target.value/100;audio();fx(500);try{localStorage.rcVolume=volume}catch{}}}
+try{let v=Number(localStorage.rcVolume??.68);if(Number.isFinite(v))volume=cl(v,0,1)}catch{}
+$('modal').onclose=()=>{if($('modal').open)return;if(autoResume&&live()&&document.hasFocus())paused=false;autoResume=false}
+
+$("replay").onclick=showReplay
+function screenHeight(b){
+ let y=Y(b.y)-b.z
+ return y>84?y:84-23*Math.tanh((84-y)/46)
+}
+function resultStrip(){
+ const team=allPlayers().filter(u=>!u.s)
+ const leader=team.reduce((a,b)=>a.pts>=b.pts?a:b)
+ const s=stats[0],pct=round(100*s.fg/max(1,s.att))
+ R(191,292,418,74,'#091627ee')
+ T(leader.name+'  ·  '+leader.pts+tr('득점',' PTS')+'   /   FG '+s.fg+'–'+s.att+' ('+pct+'%)',400,315,15,mint,'center','system-ui')
+ T(tr('도움 ','AST ')+s.ast+'    '+tr('리바운드 ','REB ')+s.reb+'    '+tr('스틸 ','STL ')+s.stl+'    '+tr('블락 ','BLK ')+s.blk,400,337,13,paper,'center','system-ui')
+ T(season?(lastPrize?'+'+lastPrize.tokens+tr(' 토큰　+',' tokens　+')+lastPrize.tp+tr(' 트레이닝 포인트',' training points'):''):tr('Enter  ·  경기 기록      R  ·  다시 보기','Enter  ·  Box score      R  ·  Replay'),400,356,11,gold,'center','system-ui')
+}
+function draw(){
+court();courtGuide();basket(0,false);if(mode===3)basket(1,false)
+for(let u of players.slice().sort((a,b)=>a.y-b.y)){
+ if(practice&&u.s)continue
+ let overlap=[ctrl,owner].some(v=>u!==v&&u!==ctrl&&u!==owner&&u.y>v.y&&abs(X(u.x,u.y)-X(v.x,v.y))<38&&u.y-v.y<138)
+ g.globalAlpha=u.opacity??(overlap?.54:1);sprite(u);g.globalAlpha=1
+}
+let u=owner,b=ball||dribble(u)
+if(state==='up')b=gather(u)
+if(u.fake)b={x:u.x+u.f*16,y:u.y,z:44+39*sin(PI*u.fake/.35)}
+if(state==='check'&&(inbound||mode===1))b=restartBall()
+if((state==='dead'||state==='end')&&shot?.hit)b={...b,z:max(9,109-382*t*t)}
+let x=X(b.x,b.y),y=screenHeight(b)
+E(x,Y(b.y),8,3,'#10142a66');g.save();g.translate(x,y);g.rotate(u.beat*2.4*u.f+(ball?t*9:0));x=y=0;E(x,y,10,10,ink);E(x,y,8,8,'#ff882c');L(x-8,y,x+8,y,ink,1.4);L(x,y-8,x,y+8,ink);E(x,y,4,8,ink,1);R(x-5,y-5,3,2,paper);g.restore()
+if((state==='dead'||state==='end')&&shot?.hit)basket(side,true)
+fieldHUD();shotMeter()
+if(practice){R(279,10,242,34,ink);T(tr('슛 성공   ','SHOOTING   ')+stats[0].fg+' / '+stats[0].att+'   '+round(100*stats[0].fg/max(1,stats[0].att))+'%',400,32,14,mint)}
+else if(state!=='menu'){
+ R(211,10,378,43,'#0b1529');R(211,10,6,43,orange);R(583,10,6,43,colors[opp])
+ g.font='900 16px system-ui';g.fillStyle=orange;g.textAlign='center';g.fillText(teams[0],260,36,78);T(teams[opp],539,36,16,colors[opp])
+ T(score[0],327,40,26);T(score[1],473,40,26)
+ R(358,10,84,43,'#23324a')
+ T(mode===1?tr('7점 선승','FIRST 7'):(quarter>4?'OT':'Q'+quarter)+' '+Math.floor(Math.ceil(remaining)/60)+':'+String(Math.ceil(remaining)%60).padStart(2,'0'),400,26,12)
+ T(clock<5?(Math.ceil(clock*10)/10).toFixed(1):Math.ceil(clock),400,46,18,clock<5?orange:gold);R(side?508:228,49,64,2,paper)
+}else{R(249,14,302,53,ink);T('S U N S E T   P A R K',400,35,14,gold);T(mode===3?'3   ON   3':'1   ON   1',400,58,20,paper)}
+
+if(mode===3&&live()&&(X(ctrl.x,ctrl.y)<15||X(ctrl.x,ctrl.y)>785))T(ctrl.x<cam?"◀ "+ctrl.name:ctrl.name+" ▶",ctrl.x<cam?64:736,Y(ctrl.y),13,mint)
+let label=paused?'PAUSED':state==='end'?(score[0]>score[1]?'VICTORY':'DEFEAT'):ttl>0?notice:state==='check'?(mode===1?'CHECK':inbound?'INBOUND':'READY'):''
+if(state==='end'){R(0,54,800,370,'#091121aa');if(season&&db.end)T(translateText(db.end),400,126,22,gold);R(245,145,310,136,ink);R(245,145,310,4,score[0]>score[1]?mint:orange);T(gameLabel(label),400,185,27,score[0]>score[1]?mint:orange);T(score.join('  :  '),400,229,36);T(teams[0]+'   /   '+teams[opp],400,259,15);resultStrip();label=''}
+if(label){label=gameLabel(label);let w=g.measureText?.(label)?.width>0?max(label.length*10+34,label.length*(lang==='ko'?13:10)+16):label.length*10+34;R(400-w/2,65,w,29,ink);T(label,400,85,16,label==='PERFECT'?mint:gold)}
+overlay();passiveHUD();T('●  '+(practice?tr('개인 연습','PRACTICE'):season?(db.stage===2?tr('결승','FINAL'):db.stage?tr('4강','SEMIS'):tr('시즌','LEAGUE')):tr('친선','EXHIBITION'))+(practice?'':'   /   '+mode+' V '+mode),17,442,12,mint,'left')
+if(feedbackUntil<=now||state==='end')T(state==='end'?'경기 종료':state==='loose'?(shot.block?tr('공 확보','Loose ball'):'리바운드'):state==='menu'?'Enter  ·  경기 시작':state==='check'?'준비':state==='up'?(side?'수비 타이밍':shot.auto?'골밑 마무리':'초록 구간에서 Space'):side?'X 견제   ·   Space 블락':shotHint(owner),400,442,12,paper,'center','system-ui')
+T(practice?'슈팅 연습':side?(mode===1?'수비 ▶':'◀  수비'):'공격  ▶',783,442,12,gold,'right','system-ui')
+if(replaying)return;let hint=state==='menu'?(mode===1?'7점 선승  ·  자동 체크 패스  ·  모든 골 1점':'4쿼터 각 60초  ·  24초 공격 제한  ·  오른쪽 골대 공격'):state==='end'?'경기 종료  ·  '+(season?db.end||'시즌 기록 반영 완료':'최종 점수 '+score.join(' – ')):paused?'일시 정지':state==='check'?'경기 준비 중':state==='dead'?'공격권 정리 중':state==='loose'?'리바운드  ·  공 근처에서 점프하세요':side?'수비  ·  X 견제   C 스틸   Space 블락':state==='up'&&!shot.auto?'초록 구간에서 Space 한 번 더!':ctrl.name+'  ·  '+(dist(ctrl)<107?'골밑  ·  질주하며 슛하면 덩크':three(ctrl)?'3점 거리  ·  Space 두 번':'미들  ·  Space 두 번')
+
+if(!side&&state==='up'&&!paused)hint=shot.type==='DUNK'?'덩크':shot.auto?'레이업':shot.type==='MID'?'미들슛':'외곽슛'
+if(live()&&!paused&&state==='play')hint=practice?'자유 연습  ·  F 페이크  /  Shift 질주':side?'수비  ·  C 스틸'+(mode===3?'  /  Q 선수 변경':''):ctrl.name+'  /  '+pos[ctrl.id]+'   ·   체력 '+Math.ceil(ctrl.e*100)+'%'+(mode===3?'   ·   E '+(coach==='균형'?'스크린 요청':coach):'')
+if(!paused&&state==='flight'&&mode===3&&ball.vz<0)hint=tr('Q 선수 변경  ·  Space 리바운드','Q Switch  ·  Space Rebound')
+else if(!paused&&state==='flight')hint=shot.u.name+'  ·  '+({THREE:tr('3점슛','Three'),MID:tr('미들슛','Midrange'),DUNK:tr('덩크','Dunk'),LAYUP:tr('레이업','Layup')})[shot.type]
+if(!side&&state==='play'&&standingDunk(owner)&&shotChoice(owner)==='DUNK')hint=tr('제자리 덩크  ·  Space 한 번','Standing dunk  ·  Tap Space')
+if(paused)hint=tr('일시 정지  ·  P / Esc 재개','Paused  ·  P / Esc resume')
+if(!paused&&state==='pass')hint=side?tr('패스 차단 · Space','Intercept · Space'):pass.from.name+' → '+pass.to.name
+if(!paused&&state==='up'&&!side&&!shot.auto)hint=tr('초록 구간에서 Space 한 번 더!','Tap Space again in green!')
+if(state==='end'&&season&&!saved)hint=tr('시즌 기록 저장 실패','Season save failed')
+hint=translateText(hint);if($('info').textContent!==hint)$('info').textContent=hint
+$('go').textContent=translateText(state==='menu'?'경기 시작 ↵':state==='end'?'경기 기록':paused?'계속하기 ↵':'Ⅱ 정지')
+$('leave').hidden=!live();if(document.documentElement){$('subs').hidden=mode!==3||!live();$('rematch').hidden=state!=='end';$('subs').textContent=tr('교체 B','Subs B')+(pendingSwap?' •':'');$('rematch').textContent=season?tr('시즌','Season'):tr('재경기','Rematch')}
+$('tools').hidden=live();$('replay').disabled=!replay.length;$('level').disabled=live()
+for(let s of ['one','threeBtn','league','practice'])$(s).disabled=live()
+}
+function ranking(){return [0,1,2,3,4,5].sort((a,b)=>db.w[b]-db.w[a]||db.margin[b]-db.margin[a]||db.scored[b]-db.scored[a]||((a+db.season)%6)-((b+db.season)%6))}
+function boxscore(){
+ let value=u=>u.pts+2*u.ast+u.reb+2*(u.stl+u.blk)-.5*(u.att-u.fg)
+ let best=allPlayers().filter(u=>live()||u.s===+(score[1]>score[0])).sort((a,b)=>value(b)-value(a))[0]
+ return '<h3 style="color:#ffca62">'+(live()?tr('현재 활약','Leader'):'MVP')+'　'+best.name+'　'+best.pts+'점</h3><table><tr><th>선수</th><th>득점</th><th>슛</th><th>도움</th><th>리바운드</th><th>블락</th><th>스틸</th></tr>'+allPlayers().map(u=>'<tr><td style="color:'+colors[u.s?opp:0]+'">'+u.name+'<br><small>'+measurements(u)+'</small></td><td>'+u.pts+'</td><td>'+u.fg+'/'+u.att+'</td><td>'+u.ast+'</td><td>'+u.reb+'</td><td>'+u.blk+'</td><td>'+u.stl+'</td></tr>').join('')+'</table><br>'
+}
+function checkpoint(){
+ if(!season||!live()||restoring||replaying)return
+ lastSave=now
+ try{if(localStorage.rimResume&&!resumeRecovered)localStorage.rimPrevious=localStorage.rimResume}catch{}
+ try{localStorage.rimResume=JSON.stringify({v:4,economy:3,season:db.season,game:db.games.length,opp,quarter,score,remaining,side,players:players.map(u=>u.id),roster:db.order,difficulty:dif(),world:snapshot()});resumeRecovered=false}catch{saved=false}
+}
+window.onpagehide=()=>{if(replaying)endReplay();checkpoint()}
+
+let resumeRecovered=false
+function playableWorld(w){
+ const finite=(p,fields)=>!!p&&fields.every(key=>Number.isFinite(p[key]))
+ const skills=u=>Array.isArray(u.sk)&&u.sk.length===3&&u.sk.every(v=>Number.isFinite(v)&&v>=0&&v<=99)
+ const record=u=>finite(u,['pts','fg','att','ast','reb','stl','blk','e'])&&skills(u)
+ const xyz=b=>finite(b,['x','y','z'])
+ if(!w||!Array.isArray(w.players)||w.players.length!==6||!w.players[w.holder])return false
+ if(!Number.isInteger(w.gameSeed)||w.gameSeed<=0||w.gameSeed>=2147483647)return false
+ if(!finite(w,['cam','camZoom','now','remaining','t','clock','elapsed','quarter','breakTime'])||w.camZoom<=0||w.remaining<0||w.clock<0)return false
+ if(!w.players.every((u,i)=>record(u)&&finite(u,['x','y','vx','vy','j','step','beat','f','turn','hand'])&&typeof u.name==='string'&&(i>=3||db.order.includes(u.id))))return false
+ if(new Set(w.players.slice(0,3).map(u=>u.id)).size!==3)return false
+ if(![0,1].includes(w.side)||w.players[w.holder].s!==w.side||!Array.isArray(w.trail))return false
+ if(!w.players.every((u,i)=>u.s===+(i>=3)&&u.i===i%3&&Number.isInteger(u.id)&&u.id>=0&&u.id<(u.s?5:names.length)))return false
+ if(!['check','play','pass','up','flight','loose','dead'].includes(w.state))return false
+ if(!Array.isArray(w.score)||!Array.isArray(w.stats)||w.score.length!==2||w.stats.length!==2)return false
+ if(!w.score.every(n=>Number.isInteger(n)&&n>=0)||!w.stats.every(s=>finite(s,['fg','att','reb','ast','stl','blk'])))return false
+ if((w.ball&&!xyz(w.ball))||!w.trail.every(xyz))return false
+ if(w.state==='dead'&&![0,1].includes(w.after))return false
+ if(w.shot){
+  const s=w.shot
+  if(s.u!==w.holder||!['THREE','MID','LAYUP','DUNK'].includes(s.type))return false
+  if(s.passive!=null&&(s.passive!==legendId(w.players[s.u])||!legendSkills[s.passive]))return false
+  if(s.defensivePassive!=null&&s.defensivePassive!==21)return false
+  if(!xyz(s.pick)||!finite(s.foot,['x','y'])||!finite(s,['len','d','speed','window','aim'])||s.len<=0||s.window<=0)return false
+ }
+ if(w.state==='pass'&&(!w.ball||!Number.isFinite(w.pass?.len)||w.pass.len<=0||!xyz(w.pass.origin)||w.pass.from!==w.holder||w.players[w.pass.to]?.s!==w.side||w.pass.to===w.holder))return false
+ if(w.state==='check'&&w.oldSpots&&(!Array.isArray(w.oldSpots)||w.oldSpots.length!==6||!w.oldSpots.every(p=>finite(p,['x','y','toX','toY']))))return false
+ if(['flight','loose','up'].includes(w.state)&&(!w.shot||!w.players[w.shot.u]))return false
+ if(['flight','loose'].includes(w.state)&&(!w.ball||!finite(w.ball,['vx','vy','vz'])))return false
+ if(w.bench&&(!Array.isArray(w.bench)||!w.bench.every(b=>record(b)&&b.s===0&&db.order.includes(b.id))||w.bench.length<2||w.bench.length>names.length-3||new Set(w.players.slice(0,3).concat(w.bench).map(u=>u.id)).size!==3+w.bench.length))return false
+ if(w.pendingSwap&&(!Array.isArray(w.pendingSwap)||!Number.isInteger(w.pendingSwap[1])||![0,1,2].includes(w.pendingSwap[0])||!w.bench?.[w.pendingSwap[1]]))return false
+ return true
+}
+function resumeData(){
+ resumeRecovered=false
+ if(db.end)return null
+ for(let key of ['rimResume','rimPrevious']){
+  try{
+   const v=JSON.parse(localStorage[key]||'null')
+   if(!v||v.season!==db.season||v.game!==db.games.length||v.opp!==upcoming()||v.players.length!==6)continue
+   if(!restoreRoster(v))continue
+   if(v.v===4&&v.world?.players?.length===6){
+    for(let i=0;i<3;i++)v.world.players[3+i].name=foes[v.opp][i]
+   }
+   if(v.v===4&&(!Array.isArray(v.world?.score)||!Array.isArray(v.score)||v.score.join()!==v.world.score.join()||v.world.quarter!==v.quarter||!Number.isInteger(v.quarter)||v.quarter<1||!Number.isInteger(v.difficulty)||v.difficulty<0||v.difficulty>2))continue
+   if(v.v===4?!playableWorld(v.world):!v.stats||!v.players.every(u=>typeof u==='object'&&u))continue
+   resumeRecovered=key==='rimPrevious'
+   return v
+  }catch{}
+ }
+ return null
+}
+function modal(title,html){if(replaying)endReplay();if(live())paused=true;K={};$('title').textContent=title;$('content').innerHTML=html;translateDialog();if(document.documentElement)$('modal').classList.toggle('seasonView',!!$('nextGame'));$('modal').showModal()}
+function roster(){
+if(document.documentElement&&page==='game')menu('play');let resume=resumeData();let r=upcoming()
+modal('SUNSET LEAGUE  /  시즌 '+db.season,`${resumeRecovered?'<p>'+tr('직전 자동 저장본으로 복구했습니다.','Restored the previous autosave.')+'</p>':''}<div class=standing>${teams[0]} · ${db.w[0]} W / ${db.l[0]} L　#${ranking().indexOf(0)+1}　${resume?'Q'+resume.quarter+'　'+resume.score.join(' – '):''}</div><div class=row><b>${db.end||((db.stage===2?'결승':db.stage?'4강':'정규 '+(db.games.length+1)+' / 5')+'　vs '+teams[r])}</b><button class=on id=nextGame>${db.end?'다음 시즌':resume?'이어하기 · Q'+resume.quarter:'시즌 경기 시작'}</button></div>
+${rewardGuide()}<div class=fixtures>${schedule().map((team,i)=>'<span class='+(!db.stage&&!db.end&&team===r?'current':'past')+'>'+teams[team]+'<br>'+(db.fixtures[i*3]?.slice(2).join(' – ')||'—')+'</span>').join('')}</div><h3>순위 · 상위 4팀 플레이오프</h3><table>${ranking().map((i,j)=>'<tr class='+(i===0?'ourTeam':'otherTeam')+'><td>'+(j+1)+'</td><td style="color:'+colors[i]+'">'+teams[i]+'</td><td>'+db.w[i]+' 승</td><td>'+db.l[i]+' 패</td><td>득실 '+db.margin[i]+'</td></tr>').join('')}</table><details><summary>선수별 시즌 기록</summary><table><tr><th>선수</th><th>득점</th><th>도움</th><th>리바운드</th><th>블락</th><th>스틸</th></tr>${db.order.concat(marketIds.filter(i=>!db.order.includes(i)&&['pts','ast','reb','blk','stl'].some(k=>db[k][i]))).map(i=>'<tr><td>'+names[i]+'</td>'+['pts','ast','reb','blk','stl'].map(k=>'<td>'+db[k][i]+'</td>').join('')+'</tr>').join('')}</table></details>
+<details><summary>전체 경기 · 지난 시즌</summary>${db.fixtures.filter(r=>r.length===4).map(([a,b,x,y])=>teams[a]+' '+x+' – '+y+' '+teams[b]).join('<br>')}<hr>${db.history.map(([n,v,w,l])=>'시즌 '+n+' · '+v+' '+w+'승 '+l+'패').join('<br>')||'완료한 시즌이 없습니다.'}</details>
+<p>${db.games.join('<br>')}</p><small>동률은 득실차, 총득점, 시즌별 순번 순으로 결정합니다. ${saved?'경기 중 자동 저장됩니다. 이어하기 후 Enter로 재개하세요. 이어하기는 저장 당시의 출전 순서를 사용합니다.':'저장 불가 · 현재 세션만 유지됩니다.'}</small>`)
+$("nextGame").onclick=()=>{if(db.end){const previous=db;let d=migrate(fresh());d.history=db.history;d.season=db.season+1;d.schedule=[1,2,3,4,5].map((_,i)=>1+(i+d.season-1)%5);d.tokens=db.tokens;d.skill=db.skill;d.xp=db.xp;d.order=db.order;db=d;if(!save())db=previous;roster();return}
+$('modal').close();enterCourt();audio();if(resume){$('level').selectedIndex=resume.difficulty}
+restoring=true;start(3,true,true,r);restoring=false;if(!resume)checkpoint()
+if(resume?.v===4&&resume.world){loadWorld(resume.world);for(let u of players)if(!u.s&&u.name!==names[u.id]){u.name=names[u.id];u.sk=db.skill[u.id].slice()}captured=now-1;lastSave=now;paused=true;return}
+if(resume){score=resume.score;stats=resume.stats;quarter=resume.quarter;remaining=resume.remaining;reset(resume.side);players.forEach((u,i)=>Object.assign(u,resume.players[i]));checkpoint()}}
+}
+function toggle(){if(replaying){endReplay();return}if($('modal').open)return;audio();K={}
+if(state==='menu')start(mode,true)
+else if(state==='end'){modal('FINAL　'+score.join(' : '),boxscore()+'<table><tr><th>팀</th><th>슛 성공/시도</th><th>리바운드</th><th>블락</th><th>스틸</th></tr>'+stats.map((s,i)=>'<tr><td>'+teams[i?opp:0]+'</td><td>'+s.fg+'/'+s.att+'</td><td>'+s.reb+'</td><td>'+s.blk+'</td><td>'+s.stl+'</td></tr>').join('')+'</table><p>'+players.slice(0,mode).map(u=>u.name+' '+u.pts+'점').join('　')+'</p><button class=on id=again>'+(season?'시즌 보기':'재경기')+'</button>');$('again').onclick=()=>{$('modal').close();if(season)roster();else start(mode,true,false,selectedOpp,practice)}}
+else {paused=!paused;if(paused)checkpoint()}}
+$('help').onclick=()=>(autoResume=live()&&!paused,modal('코트 가이드',`<p>민트색 링이 내 선수입니다. 오른쪽 골대를 공격하세요.</p><b>이동과 공격</b><p>방향키 또는 WASD로 움직이고 Shift로 질주합니다. C로 순간 돌파하고 X로 이동 방향의 동료에게 패스합니다. 방향을 놓으면 공간이 열린 선수를 찾습니다.</p><p>Space로 점프한 뒤 초록색에서 다시 누르세요. 초록 구간은 선수·체력·거리·견제에 따라 달라집니다. 타이밍 입력을 놓치면 정확도가 크게 떨어집니다. B로 경기 기록과 교체를 확인하세요. 골밑은 한 번만 누르세요. 오닐과 웸반야마는 안쪽 원에서 Shift 없이 바로 덩크합니다. 다른 선수는 다음 조건을 맞추세요. 안쪽 점선 원에 들어가 체력 16% 초과 상태에서 Shift와 방향키를 유지하세요. 원이 민트색으로 바뀌고 덩크!가 뜨면 Space를 한 번 누르세요. 왼쪽으로 물러나며 던지면 페이드어웨이가 됩니다.</p><b>수비와 리바운드</b><p>X를 유지해 견제하고 C로 스틸하세요. 실패하면 잠깐 멈춥니다. 상대 릴리스 약 0.2초 전에 가까이서 Space로 점프하세요. 슛이 내려올 때부터 리바운드 점프가 가능합니다. Q 표시가 다음 조작 선수입니다. Q로 순환하거나 숫자 1·2·3으로 직접 선택합니다. 공격 중 E를 누르면 스크린 → 컷인 → 자유 공격 순으로 바뀝니다. F는 슛 페이크, R은 최근 장면 다시 보기입니다. X 표시는 패스 대상이며 노란색은 패스 길에 수비수가 있다는 뜻입니다.</p><p>1대1은 실패 시 즉시 교대하며 득점하면 공격을 유지합니다. 3대3에서는 공을 따라가 점프해 리바운드하세요. 동점이면 연장 30초가 이어집니다.</p><small>Enter, P 또는 Esc로 정지와 재개 · 공이 림에 닿은 뒤 공격 리바운드를 잡으면 공격 시간이 14초가 됩니다.</small>`))
+$('closeBtn').onclick=()=>{if(autoResume&&live()){paused=false;autoResume=false}$('modal').close()}
+$('go').onclick=toggle;$('one').onclick=()=>start(1);$('threeBtn').onclick=()=>start(3);$('league').onclick=roster
+$('leave').onclick=()=>{if(replaying)endReplay();autoResume=live()&&!paused;modal('진행 중인 경기를 나갈까요?','<p>시즌 경기는 현재 시점에서 이어갈 수 있습니다. 일반 경기는 종료됩니다.</p><button id=quit>나가기</button>');$('quit').onclick=()=>{checkpoint();$('modal').close();menu('home')}}
+$('audio').onclick=()=>{mute=!mute;$('audio').textContent=mute?'소리 꺼짐':'소리 켜짐';storePrefs();labels();audio();fx(660)}
+const key=e=>({ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'})[e.key]||e.code.replace('Key','').replace(/Shift.*/,'shift').toLowerCase()
+window.onkeydown=e=>{if(page!=='game'){if($('modal').open)return;if(e.key==='Escape'&&!$('modal').open)menu(page==='squad'?'play':'home');return}if($('modal').open)return;if(e.metaKey||e.ctrlKey||e.altKey)return;let q=key(e);if(q==='escape'&&!e.repeat){e.preventDefault();if(replaying)endReplay();else if(live())toggle();else menu('play');return}if(q==='b'&&!e.repeat){benchDialog();return}if(replaying&&q!=='r'){if(q==='space')e.preventDefault();return}if(['space','enter','w','a','s','d'].includes(q))e.preventDefault();if(e.repeat)return;if(paused&&q!=='p'&&q!=='enter'&&q!=='r')return;K[q]=true;press(q)}
+window.onkeyup=e=>K[key(e)]=false
+document.addEventListener?.('visibilitychange',()=>{if(document.hidden){window.onblur();last=0}})
+window.onblur=()=>{autoResume=false;if(replaying)endReplay();K={};joy=[0,0];if(live()){paused=true;checkpoint()}}
+document.querySelectorAll('[data-k]').forEach(el=>{let q=el.dataset.k;el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);K[q]=true;press(q)};el.onlostpointercapture=()=>K[q]=false})
+let pad=$('pad');pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);pad.onpointermove(e)};pad.onpointermove=e=>{if(!pad.hasPointerCapture(e.pointerId))return;let b=pad.getBoundingClientRect(),x=e.clientX-b.left-54,y=e.clientY-b.top-54,m=max(32,hypot(x,y));joy=[x/m,y/m];$('stick').style.transform='translate('+32*x/m+'px,'+32*y/m+'px)'};pad.onlostpointercapture=()=>{joy=[0,0];$('stick').style.transform=''}
+let page='game',levelPref=1,soloId=null,draft=null,toast='',lastTraining=null
+const weights=[[25,12,8,22,3,18,12],[20,23,15,10,5,14,13],[12,13,22,15,10,13,15],[5,10,25,8,22,10,20],[3,5,30,5,27,5,25]]
+function overallRating(i,values){
+ if(profile(i))return profile(i)[4]
+ const weighted=values.reduce((s,v,j)=>s+v*weights[bodyType(i)][j]/100,0)
+ const elite=max(...values)-95
+ return min(99,round(weighted+max(0,elite)*[1.75,1.75,1.25,.5,.5][bodyType(i)]))
+}
+function switchLocale(){
+ if(page==='prefs')draft=[$('teamName').value,$('difficulty').selectedIndex,$('sound').selectedIndex,$('loud').value]
+ lang=tr('en','ko');storePrefs();menu(page,true)
+}
+function difficultyName(){return tr(['쉬움','보통','어려움'],['Easy','Normal','Hard'])[levelPref]}
+const validName=v=>typeof v==='string'&&/^[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9 _-]{1,12}$/.test(v)&&v.trim()&&!teams.slice(1).includes(v.toUpperCase())
+try{
+ const p=JSON.parse(localStorage.rcPrefs)
+ if(validName(p.name))teams[0]=p.name
+ if([0,1,2].includes(p.level))levelPref=p.level
+ mute=!!p.mute
+ if(p.lang==='en')lang='en'
+}catch{}
+function storePrefs(){
+ try{localStorage.rcPrefs=JSON.stringify({name:teams[0],lang,level:levelPref,mute});localStorage.rcVolume=volume}catch{saved=false}
+}
+function labels(){
+ document.documentElement.lang=lang; $('subs').onclick=benchDialog;$('rematch').onclick=()=>season?roster():start(mode,true,false,selectedOpp)
+ for(const [id,a,b] of [['home','홈','Home'],['settings','설정','Settings'],['help','조작법','Controls'],['full','전체 화면','Fullscreen'],['leave','경기 나가기','Leave'],['closeBtn','닫기 ×','Close ×'],['audio',mute?'소리 꺼짐':'소리 켜짐',mute?'Sound off':'Sound on'],['replay','다시 보기 R','Replay R']])$(id).textContent=tr(a,b)
+ const keys=['WASD','Shift','C','X','Space','F','Q','P']
+ $('tips').innerHTML=tr(['이동','질주','돌파 · 스틸','패스 · 견제','슛 · 블락','슛 페이크','선수 변경','정지'],['Move','Sprint','Drive · Steal','Pass · Guard','Shoot · Block','Fake','Switch','Pause']).map((v,i)=>'<kbd>'+keys[i]+'</kbd> '+v).join('　')
+ document.querySelectorAll('[data-k]').forEach((el,i)=>el.textContent=tr(['질주','돌파 / 스틸','패스 / 견제','슛 / 블락','선수 변경'],['Sprint','Drive / Steal','Pass / Guard','Shoot / Block','Switch'])[i])
+}
+function enterCourt(){
+ page='game';document.body.classList.add('playing');$('lobby').innerHTML='';window.scrollTo(0,0)
+}
+function paintArt(el,ids){
+ const old=g
+ try{
+ g=el.getContext('2d');g.imageSmoothingEnabled=false
+ let hero=ids.length>1;g.clearRect(0,0,el.width,el.height)
+ if(hero){court();basket(0,false);basket(0,true)}
+ ids.forEach((i,j)=>{
+ let x=hero?[443,686,563][j]:100,y=hero?[330,330,398][j]:163,z=hero?[2.7,2.8,3.35][j]:i===21?1.74:i===20?1.84:1.96
+ E(x,y-2,z*24,z*4,'#05102385')
+ g.save();g.translate(x,y);g.scale(z,z);g.translate(-400,-Y(260))
+ sprite({poster:true,s:0,id:i,x:cam,y:260,j:0,f:j===1?-1:1,turn:1,brake:0,land:0,pace:0,step:0,brace:i===2?.35:0,lift:0,lean:i===1?.48:0,e:1})
+ g.restore()
+ })
+ }finally{g=old}
+}
+function rivals(){
+ let desc=tr(['공을 잡으면 빠른 속공으로 전환합니다.','외곽에서 공간을 만들고 3점을 노립니다.','힘과 높이를 앞세워 골밑을 공략합니다.','강한 압박 수비로 실수를 유도합니다.','패스와 컷인으로 빈 공간을 찾습니다.'],['Pushes the pace on fast breaks.','Creates space for deep threes.','Uses size and strength in the paint.','Forces mistakes with tight pressure.','Pairs quick passes with cuts to the rim.'])
+ return '<section class="panel rivals"><h2>'+tr('상대 팀','Opponents')+'</h2>'+desc.map((v,i)=>'<p tabindex=0 role=button data-rival='+ (i+1)+'><b style="color:'+colors[i+1]+'">'+teams[i+1]+'</b>'+v+'</p>').join('')+'</section>'
+}
+function menu(route,keep=false){
+ if(route!=='squad'){lastTraining=null;market=false}if(route!=='prefs')draft=null;if(document.fullscreenElement&&route!=='game')document.exitFullscreen().catch(()=>{});if(page==='game'){if(replaying)endReplay();checkpoint();start(3)}
+ page=route;document.body.classList.remove('playing');$('level').selectedIndex=levelPref;labels()
+ if(!keep)window.scrollTo(0,0)
+ const home=route==='home',play=route==='play',prefs=route==='prefs'
+ $('lobby').innerHTML='<header><div><strong>RIM <i>CITY</i></strong>　<em>SUNSET LEAGUE</em></div><nav>'+(home?'':'<button id=back>← '+(route==='squad'?tr('플레이','Play'):tr('홈','Home'))+'</button>')+wallet()+'<span id=club>'+teams[0]+'</span><button id=language>◎　'+tr('English','한국어')+'</button></nav></header><div id=screen></div>'
+ if(!home)$('back').onclick=()=>menu(route==='squad'?'play':'home')
+ if(restoredLeague){toast=tr('백업에서 선수단과 시즌 기록을 복구했습니다.','Roster and season restored from backup.');restoredLeague=false}
+ if(!saved||toast){let n=document.createElement('div');n.className='note';n.textContent=!saved?tr('저장 불가 · 브라우저의 저장 권한을 확인하세요.','Cannot save. Check browser storage permissions.'):toast;$('screen').before(n);toast=''}
+ $('language').onclick=switchLocale
+ $('home').onclick=()=>{if(replaying)endReplay();if(live())$('leave').click();else menu('home')}
+ let root=$('screen')
+ if(home){
+ root.innerHTML='<section class=hero><canvas id=poster width=800 height=450></canvas><div class=copy><em>★　'+teams[0]+'　 /　 S'+String(db.season).padStart(2,'0')+'</em><b>RIM<br><i>CITY</i></b><button id=play class=on>'+tr('플레이','Play')+'<small>1 vs 1　·　3 vs 3　·　'+tr('연습　·　시즌　·　선수단','Practice · Season · Roster')+'</small> <span>▶</span></button><button id=options>'+tr('설정','Settings')+'<small>'+tr('팀 이름 · 언어 · 난이도 · 효과음','Team · Language · Difficulty · Sound')+'</small> <span>⚙</span></button></div></section>'
+ $('play').onclick=()=>menu('play');$('options').onclick=()=>menu('prefs')
+ paintArt($('poster'),[db.order[0],db.order[2],db.order[1]])
+ const resume=resumeData()
+ root.insertAdjacentHTML('beforeend','<div class="homeStrip row"><div><em>SEASON '+String(db.season).padStart(2,'0')+'</em>　<b>'+teams[0]+'</b>　'+db.w[0]+' W　'+db.l[0]+' L　·　'+difficultyName()+'</div><button id=continue>'+(resume?tr('이어하기','Resume')+'　Q'+resume.quarter+'　'+resume.score.join(' – '):db.end?translateText(db.end):tr('다음 경기','Next game')+'　vs '+teams[upcoming()])+'　→</button></div>')
+ $('continue').onclick=roster
+ }else if(prefs){
+ const field=(label,id,choices)=>'<label>'+label+'<select id='+id+'>'+choices.map(v=>'<option>'+v+'</option>').join('')+'</select></label>'
+ root.innerHTML='<form id=prefs><h1>'+tr('설정','Settings')+'</h1><section class=panel><label>'+tr('내 팀 이름','Team name')+'<input id=teamName maxlength=12 required value="'+teams[0]+'"></label>'+field('언어 / Language','locale',['한국어','English'])+field(tr('난이도','Difficulty'),'difficulty',tr(['쉬움','보통','어려움'],['Easy','Normal','Hard']))+field(tr('효과음','Sound'),'sound',tr(['켜짐','꺼짐'],['On','Off']))+'<label>'+tr('효과음 크기','Volume')+'<input id=loud type=range min=0 max=100 value='+round(volume*100)+'></label><p id=error></p><button class=on>'+tr('저장 후 홈으로','Save and return home')+'</button></section></form>'
+ $('locale').selectedIndex=+(lang==='en');$('difficulty').selectedIndex=levelPref;$('sound').selectedIndex=+mute
+ if(draft){$('teamName').value=draft[0];$('difficulty').selectedIndex=draft[1];$('sound').selectedIndex=draft[2];$('loud').value=draft[3]}
+ $('locale').onchange=switchLocale
+ $('prefs').onsubmit=e=>{
+ e.preventDefault();let v=$('teamName').value.trim()
+ if(!validName(v)){$('error').textContent=tr('상대 팀과 다른 이름을 입력하세요. 한글, 영문, 숫자, 공백, _ , - 최대 12자','Use a unique name with up to 12 Korean or English letters, digits, spaces, _ or -');return}
+ teams[0]=v;lang=$('locale').selectedIndex?'en':'ko';levelPref=$('difficulty').selectedIndex;mute=!!$('sound').selectedIndex;volume=+$('loud').value/100;storePrefs();toast=tr('설정을 저장했습니다.','Settings saved.');menu('home')
+ }
+ }else if(play){
+ let choices=[['duel',tr('1 대 1','1 on 1'),names[soloId??db.order[0]]+' · '+tr('7점 선승 · 12초 · 득점 시 공격 유지','First to 7 · 12s · Make it, take it')],['trio',tr('3 대 3','3 on 3'),tr('풀코트 · 60초 × 4쿼터 · 24초 공격','Full court · 4 × 60s · 24s clock')],['shoot',tr('슈팅 연습','Shooting practice'),tr('자유 연습 · ','Free shootaround · ')+names[soloId??db.order[0]]],['seasonBtn',tr('시즌','Season'),tr('시즌 ','Season ')+db.season+tr(' · 순위와 경기 기록',' · Standings and results')],['squad',tr('선수단','Roster'),teams[0]+' · '+tr('선수 영입 · 선발 변경 · 트레이닝','Recruit · Lineup · Train')]]
+ root.innerHTML='<div class=row><h1>'+tr('플레이','Play')+'</h1><b>'+tr('난이도　','Difficulty　')+difficultyName()+'</b></div><div class=grid><div class=choices>'+choices.map(([id,a,b],i)=>([0,3].includes(i)?'<em>'+([tr('코트','ON COURT'),tr('리그 및 관리','LEAGUE & ROSTER')][i?1:0])+'</em>':'')+'<button id='+id+'><span>'+a+'<small>'+b+'</small></span> →</button>').join('')+'</div><div><section class="panel row"><b>'+tr('1대1 · 연습 선수','Solo player')+'</b><select id=solo>'+db.order.map(i=>'<option value='+i+'>'+names[i]+'</option>').join('')+'</select></section><section class="panel row"><b>'+tr('친선 경기 상대','Exhibition opponent')+'</b><select id=rival>'+teams.slice(1).map(t=>'<option>'+t+'</option>').join('')+'</select></section>'+rivals()+'</div></div>'
+ $('solo').value=soloId??db.order[0];$('solo').onchange=e=>{soloId=+e.target.value;menu('play',true)}
+ const pick=i=>{selectedOpp=i;$('rival').selectedIndex=i-1;root.querySelectorAll('[data-rival]').forEach(el=>el.classList.toggle('picked',+el.dataset.rival===i))}
+ root.querySelectorAll('[data-rival]').forEach(el=>{el.onclick=()=>pick(+el.dataset.rival);el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.click()}}})
+ pick(selectedOpp);$('rival').onchange=e=>pick(e.target.selectedIndex+1)
+ for(let id of ['duel','trio','shoot'])$(id).onclick=()=>{enterCourt();audio();start(id==='trio'?3:1,true,false,selectedOpp,id==='shoot')}
+ $('seasonBtn').onclick=roster;$('squad').onclick=()=>menu('squad')
+ }else squadView(root)
+}
+let market=false,group=0
+function squadView(root){
+ const card=(i,j)=>{
+  const data=profile(i),kit=data?{deep:uniforms[i-8].main+"77",trim:uniforms[i-8].trim}:threads[i],stats=specialties[i].map((n,k)=>k<3?zoneRating(i,db.skill[i][0],k):n)
+  const overall=overallRating(i,[...stats,...db.skill[i].slice(1)])
+  const attr=tr(['3점','미들슛','골밑','패스','리바운드'],['Three','Midrange','Inside','Pass','Rebound'])
+  const owned=db.order.includes(i),legend=fixedPlayer(i),price=prices[i],missing=signingCost(i)-db.tokens
+  const role=data?tr(data[5],data[6]):tr(roles[i],['Deep shooter','Midrange · Steals','Inside · Passing','Post scorer','Rebounder','Playmaker','Pull-up shooter','Slasher'][i])
+  const badge=market?(owned?tr('영입 완료','Signed'):tr('잠금','Locked')):j===0?tr('★ 주장','★ Captain'):j<3?tr('선발','Starter'):tr('벤치','Bench')
+  const skill=db.skill[i].map((v,k)=>{
+   let label=tr(['슛','속도','수비'],['Shot','Speed','DEF'])[k]+' '+v
+   if(legend)return '<span>'+label+'</span>'
+   let active=v<99&&db.xp>=trainingCost
+   return '<button data-train="'+i+k+'" '+(active?'':'disabled')+'>'+label+(active?' +':'')+'</button>'
+  }).join('')
+  let actions
+  if(market){
+   actions=owned?'<button class=signed data-find="'+i+'">'+tr('내 선수단에서 보기','View on roster')+' →</button>':
+   '<div class=cost><span>◉ '+price+tr(' 토큰',' tokens')+'</span><small>'+(BETA_UNLIMITED?tr('베타 무료','Free in beta'):missing>0?missing+tr(' 토큰 부족',' more needed'):tr('영입 가능','Available'))+'</small></div><progress max="'+price+'" value="'+min(price,price-missing)+'"></progress><button class=buy data-buy="'+i+'" '+(missing>0?'disabled':'')+'>'+tr('선수 영입','Sign player')+'</button>'
+  }else actions='<div class=row><button data-captain='+i+(j?'':' disabled')+'>'+tr('주장 지정','Captain')+'</button><select aria-label="'+names[i]+'" data-slot='+j+'>'+db.order.map((_,k)=>'<option value='+k+(j===k?' selected':'')+'>'+(k<3?tr('선발 ','Starter '):tr('벤치 ','Bench '))+(k<3?k+1:k-2)+'</option>').join('')+'</select></div>'
+  return '<section id=card'+i+' class="card role'+i+(legend?' legend':'')+'" style="--tone:'+(kit?.deep||['','','','#205060','#403d76','#244977','#843d33','#215958'][i])+';--edge:'+(kit?.trim|| mint)+'"><div class=row><em>'+pos[i]+' / '+role+'</em><b>'+badge+'</b></div><div class=portrait><b>'+nums[i]+'</b><canvas id=art'+i+' width=200 height=174></canvas><div class=overall title="'+(data?tr('영입 선수 고정 등급','Fixed recruit rating'):tr('포지션별 가중치 + 특기 보너스','Position weights + elite skill bonus'))+'"><span>OVR</span>'+overall+'</div></div><h2>'+names[i]+'</h2>'+(legend?'<div class=ref>'+(data?uniforms[i-8].team.toUpperCase():['WARRIORS','BULLS','PHILA'][i])+'　#'+nums[i]+'</div>':'')+'<div class=bio>'+(legend?gradeLabel(gradeOf(i)):'')+'<strong>'+measurements({id:i})+'</strong></div><p>'+(legend?tr('최대 능력치 · 트레이닝 불가','Maxed · Training unavailable'):tr('시즌 득점　','Season points　')+db.pts[i])+'</p>'+stats.map((v,k)=>'<div class="attr '+(v>=95?'elite':v<70?'low':'')+'">'+attr[k]+'<i><span style="width:'+v+'%"></span></i><b>'+v+'</b></div>').join('')+'<div class=train>'+skill+'</div>'+passiveCard(i)+actions+'</section>'
+ }
+ const tabs='<nav class=tabs><button id=owned class="'+(!market?'on':'')+'">'+tr('내 선수단','My roster')+' · '+db.order.length+'</button><button id=market class="'+(market?'on':'')+'">'+tr('선수 영입','Recruit')+' · '+(db.order.length-5)+'/'+marketIds.length+'</button></nav>'
+ const ranges=[[0,200],...grades.map(r=>r.slice(3))]
+ const stars=marketIds.filter(i=>prices[i]>=ranges[group][0]&&prices[i]<=ranges[group][1])
+ const filters='<nav class=ranges>'+ranges.map(([a,b],k)=>'<button data-group='+k+' class="'+(k===group?'on':'')+'">'+(k?gradeLabel(k-1)+' ◉ '+a+'–'+b:tr('전체','All'))+'</button>').join('')+'</nav>'
+ const guide=BETA_UNLIMITED?tr('베타 기간에는 기본 선수의 슛·속도·수비를 99까지 무료로 올릴 수 있습니다. 새 경기부터 적용됩니다.','Train base players for free up to 99 per attribute in beta. Changes apply to new games.'):tr('기본 선수의 슛·속도·수비를 눌러 트레이닝 포인트를 1점씩 사용하세요. 변경 사항은 새 경기부터 적용됩니다.','Spend one training point to improve a base player’s shooting, speed or defense. Changes apply to new games.')
+ const sizeTip=tr('키가 크면 블락·리바운드·덩크 범위가 넓어집니다. 체중이 높으면 몸싸움에 강하고, 가벼우면 가속과 방향 전환이 빠릅니다.','Height extends block, rebound and dunk range. Heavy players hold position better. Light players accelerate and turn faster.')
+ root.innerHTML='<div class=row><h1>'+teams[0]+' / '+tr('선수단','Roster')+'</h1>'+tabs+'</div>'+(market?
+ '<div class="guide shopGuide">'+(BETA_UNLIMITED?tr('베타 기간에는 표시 가격과 관계없이 모든 선수를 무료로 영입할 수 있습니다. 영입 즉시 최대 능력치로 벤치에 합류합니다.','All signings are free in beta regardless of listed price. Players join the bench at full strength.'):tr('시즌 경기에서 토큰을 모아 영입하세요. 영입 즉시 최대 능력치로 벤치에 합류합니다.','Earn tokens in season games. New signings join the bench at full strength.'))+'<br>'+sizeTip+'</div>'+filters+'<div class=deck>'+stars.map(card).join('')+'</div>'+rewardGuide():
+ '<div class=guide>'+guide+'<br>'+sizeTip+'</div><h3>'+tr('선발','Starters')+'</h3><div class=deck>'+db.order.slice(0,3).map(card).join('')+'</div><h3>'+tr('벤치','Bench')+'</h3><div class="deck reserves">'+db.order.slice(3).map((i,j)=>card(i,j+3)).join('')+'</div><div class=guide>'+tr('슛 트레이닝은 3점·미들·골밑을 함께 올립니다. 출전 순서를 바꾸면 두 선수가 자리를 교환합니다. 경기 중 B로 교체를 예약하세요.','Shot training improves all three scoring zones. Change lineup slots to swap players. Press B to queue a sub during a game.')+'</div>')
+ ;(market?stars:db.order).forEach(i=>paintArt($('art'+i),[i]))
+ root.querySelectorAll('[data-group]').forEach(el=>el.onclick=()=>{group=+el.dataset.group;menu('squad')})
+ $('market').onclick=()=>{market=true;group=0;menu('squad')}
+ $('owned').onclick=()=>{market=false;menu('squad')}
+ const find=i=>{market=false;menu('squad');$('card'+i).scrollIntoView({block:'center'});$('card'+i).classList.add('found')}
+ root.querySelectorAll('[data-find]').forEach(el=>el.onclick=()=>find(+el.dataset.find))
+ root.querySelectorAll('[data-buy]').forEach(el=>el.onclick=()=>{
+  const i=+el.dataset.buy
+  modal(tr('선수 영입','Sign player'),'<h2>'+names[i]+'</h2><p>'+(BETA_UNLIMITED?tr('베타 무료 영입 · 토큰이 차감되지 않습니다.','Free in beta · No tokens will be deducted.'):tr('사용 토큰 ','Token cost ')+prices[i]+'　 ·　'+tr('남는 토큰 ','Balance after signing ')+(db.tokens-prices[i]))+'</p><p>'+tr('영입은 영구적이며 취소할 수 없습니다. 진행 중인 경기는 기존 선수단으로 이어집니다.','This permanent signing applies to new games. An in-progress game keeps its lineup.')+'</p><button class=on id=confirmSign>'+tr('영입 확정','Confirm signing')+'</button>')
+  $('confirmSign').onclick=()=>{
+   $('confirmSign').disabled=true
+   const ok=recruit(i)
+   $('modal').close()
+   toast=ok?names[i]+tr(' 영입 완료 · 벤치에 합류했습니다.',' signed to your bench.'):tr('영입하지 못했습니다.','Could not sign player.')
+   menu('squad',true)
+  }
+ })
+ if(market)return
+ const update=rollback=>{if(!save())rollback();menu('squad',true)}
+ if(lastTraining){
+  let {i,k}=lastTraining
+  let node=document.createElement('button');node.className='undo';node.textContent=names[i]+' · '+tr(['슛','속도','수비'],['Shot','Speed','Defense'])[k]+' +1　↶ '+tr('되돌리기','Undo')
+  node.onclick=()=>{db.skill[i][k]--;db.xp+=trainingCost;lastTraining=null;update(()=>{db.skill[i][k]++;db.xp-=trainingCost;lastTraining={i,k}})}
+  $('card'+i).append(node)
+ }
+ root.querySelectorAll('[data-train]').forEach(el=>el.onclick=()=>{let [i,k]=el.dataset.train.split('').map(Number);if(train(i,k))lastTraining={i,k};menu('squad',true);root.querySelector('[data-train="'+i+k+'"]')?.focus({preventScroll:true})})
+ root.querySelectorAll('[data-slot]').forEach(el=>el.onchange=()=>{let i=+el.dataset.slot,j=+el.value;const old=db.order.slice();[db.order[i],db.order[j]]=[db.order[j],db.order[i]];update(()=>db.order=old)})
+ root.querySelectorAll('[data-captain]').forEach(el=>el.onclick=()=>{let i=+el.dataset.captain;const old=db.order,solo=soloId;soloId=null;db.order=[i,...db.order.filter(v=>v!==i)];update(()=>{db.order=old;soloId=solo})})
+}
+if(document.documentElement){
+ document.addEventListener('click',e=>{
+  if(!e.target.closest('button,[data-rival]')||mute||volume===0)return
+  audio();fx(340+randomAudio()*45,.045,.029,'triangle')
+ })
+}
+start(3)
+if(document.documentElement)menu("home")
+let last=0
+function loop(n){let dt=last?cl((n-last)/1000,0,.15):0;last=n;if(page!=="game"){requestAnimationFrame(loop);return}if(replaying){replayFrame(dt);requestAnimationFrame(loop);return}advance(dt);recordFrame();draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop)
+</script></html>
